@@ -3,7 +3,9 @@ import { MODULE_ID, t } from "./constants.mjs";
 import {
   TIPOS_ACTIVOS,
   TIPOS_BASE,
+  alternarSalida,
   claveDestino,
+  diasEntre,
   esVisible,
   estaRevelada,
   estadoDe,
@@ -121,6 +123,12 @@ function quienContesta(conexion) {
 /** Actor en cuyas flags se guarda la respuesta: el destino o, si es un nombre libre, el origen. */
 const buzon = (conexion) => game.actors.get(conexion.destino.id) ?? game.actors.get(conexion.origen);
 
+// Los textos del módulo solo están en español, aunque Foundry esté en otro idioma
+const relativa = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+
+/** «hoy», «ayer», «hace 12 días»…; vacío si no hay fecha. */
+export const haceCuanto = (fecha) => (fecha ? relativa.format(-diasEntre(fecha, Date.now()), "day") : "");
+
 function completar(conexion) {
   const respuesta = buzon(conexion)?.getFlag(MODULE_ID, "respuestas")?.[conexion.id];
   const contestan = quienContesta(conexion);
@@ -137,8 +145,12 @@ function completar(conexion) {
     estadoNombre: t(`Estados.${estado}`),
     comentario: estado === "pendiente" ? "" : (respuesta?.comentario ?? ""),
     esperando: contestan.map((u) => u.name).join(", ") || t("ElDJ"),
-    meToca: contestan.length ? contestan.some((u) => u.isSelf) : game.user.isGM,
-    puedeEditar: origen.isOwner,
+    meToca: !conexion.cerrada && (contestan.length ? contestan.some((u) => u.isSelf) : game.user.isGM),
+    puedeEditar: origen.isOwner && (!conexion.cerrada || game.user.isGM),
+    puedeCerrar: game.user.isGM && !conexion.cerrada && estado === "aceptada",
+    puedeReabrir: game.user.isGM && conexion.cerrada,
+    ultimaSalida: haceCuanto(conexion.salidas.at(-1)),
+    salioHoy: conexion.salidas.some((f) => diasEntre(f, Date.now()) === 0),
     esRevelada: conexion.revelada.todos || conexion.revelada.a.length > 0,
     meLaRevelaron: estaRevelada(conexion, game.user.id),
   };
@@ -209,5 +221,19 @@ export const responder = (c, estado, comentario = "") =>
     flags: { [MODULE_ID]: { respuestas: { [c.id]: { estado, comentario, rev: c.rev } } } },
   });
 
+/** Cambia campos de una carta sin tocar su `rev`: no hace falta volver a responderla. */
+const anotar = (c, campos) =>
+  game.actors.get(c.origen).update({ flags: { [MODULE_ID]: { conexiones: { [c.id]: campos } } } });
+
+/** Revelar o cerrar una carta cuenta como que ha salido hoy. */
+const conSalidaHoy = (c) => (c.salioHoy ? c.salidas : alternarSalida(c.salidas, Date.now()));
+
 export const revelar = (c, revelada) =>
-  game.actors.get(c.origen).update({ flags: { [MODULE_ID]: { conexiones: { [c.id]: { revelada } } } } });
+  anotar(c, { revelada, ...((revelada.todos || revelada.a.length) && { salidas: conSalidaHoy(c) }) });
+
+export const cerrar = (c, texto) =>
+  anotar(c, { cierre: { texto, fecha: Date.now() }, salidas: conSalidaHoy(c) });
+
+export const reabrir = (c) => anotar(c, { cierre: { fecha: 0 } });
+
+export const marcarSalida = (c) => anotar(c, { salidas: alternarSalida(c.salidas, Date.now()) });

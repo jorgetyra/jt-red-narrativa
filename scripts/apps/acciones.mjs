@@ -1,6 +1,6 @@
 /** Acciones sobre una carta que comparten la ventana de cartas y el corcho (data-action + data-conexion). */
 import { MODULE_ID, t } from "../constants.mjs";
-import { borrar, conexion, responder, revelar } from "../datos.mjs";
+import { borrar, cerrar, conexion, marcarSalida, reabrir, responder, revelar } from "../datos.mjs";
 import { Editor } from "./editor.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -91,6 +91,28 @@ async function pedirRevelar(c) {
   });
 }
 
+async function pedirCerrar(c) {
+  const texto = await DialogV2.wait({
+    ...ventana(t("Cerrar.Titulo"), "fa-solid fa-flag-checkered"),
+    content: await plantilla("cerrar", { c }),
+    buttons: [
+      {
+        action: "guardar",
+        icon: "fa-solid fa-flag-checkered",
+        label: t("Cerrar.Guardar"),
+        default: true,
+        callback: (_evento, b) => ({ cierre: b.form.elements.cierre.value.trim() }),
+      },
+      { action: "cancelar", icon: "fa-solid fa-xmark", label: t("Cancelar"), callback: () => null },
+    ],
+  });
+  if (typeof texto?.cierre !== "string") return;
+  // Mientras el diálogo estaba abierto han podido cambiarla o borrarla
+  const actual = conexion(c.id);
+  if (!actual?.puedeCerrar || actual.rev !== c.rev) return ui.notifications.warn(t("Avisos.HaCambiado"));
+  await cerrar(actual, texto.cierre);
+}
+
 async function pedirBorrar(c) {
   const si = await DialogV2.confirm({
     ...ventana(t("Borrar.Titulo"), "fa-solid fa-trash"),
@@ -112,4 +134,7 @@ export const ACCIONES = {
   responder: conCarta(contestar),
   revelar: conCarta(pedirRevelar),
   borrar: conCarta(pedirBorrar),
+  cerrar: conCarta(pedirCerrar),
+  reabrir: conCarta(reabrir),
+  salida: conCarta(marcarSalida),
 };

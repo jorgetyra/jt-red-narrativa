@@ -24,6 +24,13 @@ Formato: fecha · decisión · motivo. Las decisiones pendientes se preguntan a 
 - **2026-12-26** · Los datos van en **flags de los actores**, ocultos solo en la interfaz: Foundry envía todos los
   documentos y ajustes a todos los clientes, así que desde la consola se pueden leer (igual que los diarios
   ocultos). A cambio, los jugadores no necesitan que el DJ esté conectado. Descartado: cifrarlos.
+- **2026-12-26** · **Cerrar cartas**: solo el DJ, y solo las aceptadas; quien ve la carta lee cómo acabó. Una cerrada
+  no cuenta para no repetir carta ni personaje. Reabrirla conserva el texto.
+- **2026-12-26** · **Preparar sesión**: fechas reales en que salió cada conexión (`salidas`), marcadas a mano por el DJ;
+  revelar o cerrar una carta también la marca.
+- **2026-12-26** · Descartado un botón en la ficha del personaje: el módulo sigue siendo agnóstico del sistema.
+- **2026-12-26** · **Corcho sin bordes, con zoom y desplazamiento**, para que crezca como un mapa de relaciones. Las
+  posiciones son fracciones de una hoja fija (`HOJA`), no de la ventana; al abrirlo se encuadra todo.
 - **2026-12-26** · Mundo de pruebas: `cyberpunktest`.
 
 ## Pendientes (preguntar cuando toquen)

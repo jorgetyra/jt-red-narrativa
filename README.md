@@ -15,8 +15,13 @@ Módulo de Foundry VTT v13. Autor: Jorge Villalonga.
 3. **Responder**: quien recibe una carta la acepta, la rechaza o pide hablarla. Por los PNJ contesta el DJ. Si la carta
    cambia después, hay que volver a responderla.
 4. **Corcho**: retratos e hilos de colores. El DJ ve la red entera y las cartas sin jugar; cada jugador, lo suyo y lo
-   revelado. Cada usuario coloca las fotos a su gusto.
+   revelado. Cada usuario coloca las fotos a su gusto. La rueda acerca y aleja, arrastrando el fondo te
+   desplazas y el corcho no tiene bordes: puede crecer con la campaña.
 5. **Revelar**: desde un hilo, el DJ se lo enseña a un jugador o a toda la mesa, también en el chat.
+
+6. **Durante la campaña** (DJ): marca *Ha salido* cuando una conexión aparezca en la partida y **ciérrala** cuando acabe
+   su historia, contando cómo. El hilo queda tenue en el corcho y el personaje puede jugar otra carta como esa. Se
+   puede reabrir. **Preparar sesión**, en el corcho, ordena las conexiones abiertas por quién lleva más sin salir.
 
 El DJ puede crear cartas **ocultas** (nadie las ve hasta revelarlas) y añadir notas privadas. En *Cartas en juego*
 elige otras cartas (vergüenza, envidia, amor, admiración) o crea las suyas sobre la carta en blanco.
@@ -24,7 +29,8 @@ elige otras cartas (vergüenza, envidia, amor, admiración) o crea las suyas sob
 > Los secretos se ocultan en la interfaz, no en los datos: un jugador que sepa usar la consola del navegador podría
 > leerlos, como pasa con los diarios ocultos de Foundry.
 
-Para macros: `game.modules.get("jt-red-narrativa").api.abrirCartas()` y `.abrirCorcho()`.
+Para macros: `game.modules.get("jt-red-narrativa").api.abrirCartas()`, `.abrirCorcho()` y
+`.abrirSesion()` (DJ).
 
 ## Créditos
 

@@ -44,6 +44,11 @@
         }}{{/if}}</p>
   {{/if}}
 
+  {{#if cerradas}}
+    <h3>{{localize "JTRN.Cartas.Cerradas"}}</h3>
+    {{#each cerradas}}{{> jtrn-ficha this}}{{/each}}
+  {{/if}}
+
   {{#if reveladas}}
     <h3>{{localize "JTRN.Cartas.Reveladas"}}</h3>
     {{#each reveladas}}{{> jtrn-ficha this}}{{/each}}

@@ -1,0 +1,6 @@
+<p><strong>{{c.de.nombre}}</strong> → <strong>{{c.a.nombre}}</strong>: {{c.tipoCarta.nombre}}</p>
+<blockquote class="jtrn-texto">{{#if c.texto}}{{c.texto}}{{else}}{{localize "JTRN.Ficha.SinTexto"}}{{/if}}</blockquote>
+<label>
+  {{localize "JTRN.Cerrar.Pregunta"}}
+  <textarea name="cierre" rows="3">{{c.cierre}}</textarea>
+</label>

@@ -2,15 +2,22 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import {
+  HOJA,
   TIPOS_ACTIVOS,
   TIPOS_BASE,
+  ZOOM,
+  acercar,
+  alternarSalida,
   claveDestino,
   colocar,
+  diasEntre,
+  encuadrar,
   esVisible,
   estadoDe,
   hilo,
   huecos,
   limpiar,
+  porProtagonista,
   repartir,
   repeticiones,
 } from "../scripts/red.mjs";
@@ -84,10 +91,89 @@ test("huecos por personaje", () => {
   assert.deepEqual(huecos(["a", "b"], cs, TIPOS_ACTIVOS), [{ actor: "b", tipos: TIPOS_ACTIVOS }]);
 });
 
-test("la posición guardada manda y nada se sale del corcho", () => {
-  const p = colocar(["a", "b", "c"], { a: { x: 5, y: -1 }, b: { x: "mal" } });
-  assert.deepEqual(p.get("a"), { x: 0.94, y: 0.06 });
-  for (const { x, y } of p.values()) assert.ok(x > 0 && x < 1 && y > 0 && y < 1);
+test("una carta cerrada deja sitio a otra igual; reabierta, vuelve a ocuparlo", () => {
+  const cerrada = carta("1", "a", "deuda", "b", { cierre: { texto: " Pagó ", fecha: 5 } });
+  assert.deepEqual([cerrada.cerrada, cerrada.cierre], [true, "Pagó"]);
+  assert.deepEqual(repeticiones(carta("2", "a", "deuda", "b"), [cerrada]), []);
+  assert.deepEqual(huecos(["a"], [cerrada], ["deuda"]), [{ actor: "a", tipos: ["deuda"] }]);
+  const reabierta = carta("1", "a", "deuda", "b", { cierre: { texto: "Pagó", fecha: 0 } });
+  assert.deepEqual([reabierta.cerrada, reabierta.cierre], [false, "Pagó"]);
+  assert.deepEqual(repeticiones(carta("2", "a", "deuda", "b"), [reabierta]), ["tipo", "destino"]);
+});
+
+test("las salidas se cuentan por días de calendario y se pueden quitar el mismo día", () => {
+  const dia = (d, h) => new Date(2026, 2, d, h).getTime();
+  assert.equal(diasEntre(dia(10, 23), dia(11, 1)), 1);
+  assert.equal(diasEntre(dia(10, 1), dia(10, 23)), 0);
+  assert.equal(diasEntre(dia(1, 12), dia(31, 12)), 30, "con cambio de hora de por medio");
+  const una = alternarSalida([dia(1, 20)], dia(8, 20));
+  assert.deepEqual(una, [dia(1, 20), dia(8, 20)]);
+  assert.deepEqual(alternarSalida(una, dia(8, 22)), [dia(1, 20)]);
+});
+
+test("preparar la sesión: primero quien lleva más sin salir, y solo cartas abiertas y en firme", () => {
+  const c = (id, de, a, salidas, extra) => ({
+    ...carta(id, de, "deuda", a, { salidas, ...extra }),
+    estado: extra?.estado ?? "aceptada",
+  });
+  const cs = [
+    c("1", "a", "pnj", [50]),
+    c("2", "a", "b", [10]),
+    c("3", "c", "pnj", [], { estado: "pendiente" }),
+    c("4", "b", "pnj", [90], { cierre: { fecha: 90 } }),
+    c("5", "pnj", "*Gremio", []),
+  ];
+  const grupos = porProtagonista(["a", "b", "c"], cs);
+  assert.deepEqual(
+    grupos.map((g) => [g.actor, g.ultima, g.cartas.map((x) => x.id)]),
+    [
+      ["c", 0, []],
+      ["a", 50, ["2", "1"]],
+      ["b", 90, ["2"]],
+      [null, 0, ["5"]],
+    ]
+  );
+});
+
+test("la posición guardada manda, los demás no se pisan y nada se pierde lejos", () => {
+  const p = colocar(["a", "b", "c"], { a: { x: 1.5, y: -0.5 }, b: { x: "mal" }, c: { x: 1e9, y: 0 } });
+  assert.deepEqual([...p.keys()], ["a", "b", "c"]);
+  assert.deepEqual(p.get("a"), { x: 1.5, y: -0.5 });
+  assert.equal(p.get("c").x, 8);
+
+  // 40 nodos, uno de ellos guardado justo en el sitio que le tocaría a otro
+  const claves = Array.from({ length: 40 }, (_, i) => `n${i}`);
+  const libres = colocar(claves);
+  const puntos = [...colocar(claves, { n0: libres.get("n7") }).values()];
+  for (const [i, a] of puntos.entries())
+    for (const b of puntos.slice(i + 1))
+      assert.ok(Math.abs(a.x - b.x) * HOJA.ancho >= 92 || Math.abs(a.y - b.y) * HOJA.alto >= 100, "se pisan");
+});
+
+test("el zoom deja quieto el punto del ratón y respeta los límites", () => {
+  const v = { x: 30, y: -20, zoom: 1 };
+  const raton = { x: 200, y: 100 };
+  const enHoja = (w) => [(raton.x - w.x) / w.zoom, (raton.y - w.y) / w.zoom];
+  const cerca = acercar(v, 1.5, raton);
+  assert.equal(cerca.zoom, 1.5);
+  assert.deepEqual(enHoja(cerca).map(Math.round), enHoja(v).map(Math.round));
+  assert.equal(acercar(v, 100, raton).zoom, ZOOM.max);
+  assert.equal(acercar(v, 0.001, raton).zoom, ZOOM.min);
+});
+
+test("encuadrar mete todos los retratos en la ventana sin ampliarlos", () => {
+  const caja = { ancho: 700, alto: 500 };
+  const puntos = [
+    { x: -1, y: 0.2 },
+    { x: 2, y: 1.4 },
+  ];
+  const { x, y, zoom } = encuadrar(puntos, caja);
+  for (const p of puntos) {
+    const [px, py] = [p.x * HOJA.ancho * zoom + x, p.y * HOJA.alto * zoom + y];
+    assert.ok(px > 0 && px < caja.ancho && py > 0 && py < caja.alto);
+  }
+  assert.equal(encuadrar([{ x: 0.5, y: 0.5 }], caja).zoom, 1);
+  assert.equal(encuadrar([], caja).zoom, 1);
 });
 
 test("los hilos de una misma pareja no se pisan, vayan en el sentido que vayan", () => {

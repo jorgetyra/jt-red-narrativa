@@ -42,6 +42,7 @@
     "Estados": {
       "pendiente": "Esperando a",
       "aceptada": "En firme",
+      "cerrada": "Cerrada",
       "rechazada": "Rechazada",
       "hablar": "Hay que hablarlo"
     },
@@ -51,6 +52,7 @@
       "Explicacion": "Juega cada carta de {nombre} con alguien distinto. Hablad entre vosotros en privado: solo lo veréis los dos y el DJ.",
       "Jugar": "Jugar esta carta",
       "Otra": "Jugar otra carta",
+      "Cerradas": "Historias cerradas",
       "Recibidas": "Te han elegido",
       "SinRecibidas": "Nadie te ha dedicado una carta todavía.",
       "Reveladas": "Lo que ha salido a la luz",
@@ -58,6 +60,11 @@
       "SinActoresDJ": "No hay nadie en la red. Asigna un personaje a cada jugador (Configurar jugador) o, en la pestaña de actores, pulsa con el botón derecho en uno y elige «Meter en la red narrativa»."
     },
     "Ficha": {
+      "Salio": "Salió {cuando}",
+      "Salida": "Ha salido",
+      "SalidaPista": "Marca que esta conexión ha salido hoy en la partida. Pulsa otra vez para quitarlo.",
+      "Cerrar": "Cerrar",
+      "Reabrir": "Reabrir",
       "SinTexto": "Sin historia todavía.",
       "Oculta": "Solo la ve el DJ",
       "Revelada": "Revelada",
@@ -92,6 +99,20 @@
       "Chat": "Enseñarla también en el chat (en susurro, si no es para toda la mesa)",
       "Guardar": "Guardar"
     },
+    "Cerrar": {
+      "Titulo": "Cerrar la carta",
+      "Pregunta": "¿Cómo acabó? Lo leerá quien pueda ver la carta.",
+      "Guardar": "Cerrar la carta"
+    },
+    "Sesion": {
+      "Titulo": "Preparar sesión",
+      "Explicacion": "Las conexiones abiertas de cada personaje. Arriba, quien lleva más tiempo sin que salga ninguna.",
+      "Ultima": "Salió algo suyo {cuando}",
+      "Nunca": "Todavía no ha salido nada suyo",
+      "SinCartas": "No tiene conexiones abiertas.",
+      "Resto": "Sin personajes jugadores",
+      "Vacio": "No hay personajes de jugadores ni conexiones abiertas."
+    },
     "Borrar": {
       "Titulo": "Borrar la carta",
       "Texto": "¿Borrar la carta «{carta}» con {nombre}? No se puede deshacer."
@@ -102,9 +123,13 @@
       "Cerrar": "Cerrar el detalle",
       "Huecos": "Cartas sin jugar",
       "SinHilos": "Sin hilos todavía.",
+      "Cerradas": "Cerradas",
+      "Acercar": "Acercar",
+      "Alejar": "Alejar",
+      "Encajar": "Ver el corcho entero",
       "Recolocar": "Recolocar",
-      "Pista": "Aquí ves tus conexiones y las que hayan salido a la luz. Pulsa en un hilo o en un retrato para leerlas, y arrastra los retratos para ordenarlos.",
-      "PistaDJ": "Pulsa en un hilo o en un retrato para ver el detalle. Arrastra un actor desde la barra lateral para meterlo en la red: los jugadores podrán elegirlo.",
+      "Pista": "Aquí ves tus conexiones y las que hayan salido a la luz. Pulsa en un hilo o en un retrato para leerlas, y arrastra los retratos para ordenarlos. La rueda acerca y aleja; arrastrando el fondo te mueves.",
+      "PistaDJ": "Pulsa en un hilo o en un retrato para ver el detalle. Arrastra un actor desde la barra lateral para meterlo en la red: los jugadores podrán elegirlo. La rueda acerca y aleja; arrastrando el fondo te mueves.",
       "Vacio": "El corcho está vacío.",
       "VacioDJ": "El corcho está vacío. Asigna personajes a los jugadores o arrastra aquí un actor."
     },
@@ -121,6 +146,8 @@
       "Guardar": "Guardar"
     },
     "Avisos": {
+      "SoloDJ": "Solo el DJ puede abrir esta ventana.",
+      "Cerrada": "Carta cerrada: {carta} con {nombre}.",
       "Error": "No se ha podido guardar el cambio. El detalle está en la consola (F12).",
       "YaNoExiste": "Esa carta ya no existe.",
       "HaCambiado": "La carta ha cambiado mientras respondías. Léela de nuevo.",

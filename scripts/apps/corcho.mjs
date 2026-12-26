@@ -9,14 +9,17 @@ import {
   participantes,
   tipos,
 } from "../datos.mjs";
-import { claveActor, colocar, hilo, huecos, repartir } from "../red.mjs";
+import { HOJA, acercar, claveActor, colocar, encuadrar, hilo, huecos, repartir } from "../red.mjs";
 import { ACCIONES, intentar } from "./acciones.mjs";
 import { Baraja } from "./baraja.mjs";
 import { Cartas } from "./cartas.mjs";
 import { Editor } from "./editor.mjs";
+import { Sesion } from "./sesion.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const SVG = "http://www.w3.org/2000/svg";
+/** Filtro de las cartas cerradas; el asterisco evita que coincida con el ID de un tipo. */
+const CERRADAS = "*cerradas";
 
 export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -34,6 +37,9 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
       rellenar: Corcho.#rellenar,
       recolocar: Corcho.#recolocar,
       baraja: Corcho.#baraja,
+      sesion: () => Sesion.abrir(),
+      zoom: Corcho.#pulsarZoom,
+      encajar: Corcho.#encajar,
     },
   };
 
@@ -46,6 +52,9 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
   #apagados = new Set();
   #hilos = [];
   #puntos = new Map();
+  #vista = { x: 0, y: 0, zoom: 1 };
+  /** La vista se ajusta sola a los retratos hasta que el usuario la mueve o mueve un retrato. */
+  #automatica = true;
   /** Lo ya pintado de cada hilo, para moverlo sin volver a crearlo: { hilo, trazo, chapa }. */
   #trazos = [];
   #observador = null;
@@ -81,7 +90,9 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#puntos = colocar([...nodos.keys()], game.settings.get(MODULE_ID, "posiciones"));
 
     const enJuego = tipos().filter((x) => x.activo || visibles.some((c) => c.tipo === x.id));
-    this.#hilos = repartir(visibles.filter((c) => !this.#apagados.has(c.tipo)));
+    this.#hilos = repartir(
+      visibles.filter((c) => !this.#apagados.has(c.tipo) && !(c.cerrada && this.#apagados.has(CERRADAS)))
+    );
     const elegida = visibles.find((c) => c.id === this.#eleccion.hilo);
     const nodo = nodos.has(this.#eleccion.nodo) ? this.#eleccion.nodo : null;
     const encendido = ({ conexion, de, a }) =>
@@ -92,6 +103,7 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       ...(await super._prepareContext(options)),
       esDJ,
+      hoja: HOJA,
       vacio: !nodos.size,
       nodos: [...nodos].map(([clave, n]) => {
         const { x, y } = this.#puntos.get(clave);
@@ -103,6 +115,11 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
         encendido: !this.#apagados.has(x.id),
         cuantas: visibles.filter((c) => c.tipo === x.id).length,
       })),
+      cerradas: {
+        id: CERRADAS,
+        cuantas: visibles.filter((c) => c.cerrada).length,
+        encendido: !this.#apagados.has(CERRADAS),
+      },
       elegida,
       nodo: nodo && this.#detalleNodo(nodo, nodos.get(nodo), visibles),
       huecos: esDJ
@@ -121,7 +138,9 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #detalleNodo(clave, nodo, visibles) {
     const actor = clave.startsWith("actor:") ? game.actors.get(clave.slice("actor:".length)) : null;
-    const cartas = visibles.filter((c) => claveActor(c.origen) === clave || c.clave === clave);
+    const cartas = visibles
+      .filter((c) => claveActor(c.origen) === clave || c.clave === clave)
+      .sort((a, b) => a.cerrada - b.cerrada);
     return {
       ...nodo,
       cartas,
@@ -137,10 +156,16 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onRender(context, options);
     const tablero = this.element.querySelector(".jtrn-tablero");
     this.#observador?.disconnect();
-    this.#observador = new ResizeObserver(() => this.#moverHilos());
+    this.#observador = new ResizeObserver(() => this.#aplicarVista());
     this.#observador.observe(tablero);
     this.#crearHilos(tablero);
     this.#moverHilos();
+    this.#aplicarVista();
+
+    tablero.addEventListener("wheel", (evento) => this.#rueda(evento, tablero), { passive: false });
+    tablero.addEventListener("pointerdown", (evento) => {
+      if (!evento.target.closest("button")) this.#desplazar(evento, tablero);
+    });
 
     for (const nodo of tablero.querySelectorAll(".jtrn-nodo")) {
       nodo.addEventListener("pointerdown", (evento) => this.#arrastrar(evento, nodo));
@@ -148,6 +173,7 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
         // Con ratón ya lo resuelve el arrastre; detail 0 es un clic de teclado
         if (evento.detail === 0) this.#elegirNodo(nodo.dataset.clave);
       });
+      nodo.addEventListener("focus", () => this.#asomar(nodo));
     }
     if (!context.esDJ) return;
     tablero.addEventListener("dragover", (evento) => evento.preventDefault());
@@ -164,10 +190,11 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     const svg = tablero.querySelector("svg");
     svg.querySelectorAll(".jtrn-hilo").forEach((trazo) => trazo.remove());
     this.#trazos = this.#hilos.map((h) => {
-      const { id, estado, tipoCarta } = h.conexion;
+      const { id, estado, cerrada, tipoCarta } = h.conexion;
       const chapa = tablero.querySelector(`.jtrn-chapa[data-conexion="${id}"]`);
       const trazo = document.createElementNS(SVG, "path");
       trazo.setAttribute("class", `jtrn-hilo ${estado}`);
+      trazo.classList.toggle("cerrada", cerrada);
       trazo.classList.toggle("apagada", chapa.classList.contains("apagada"));
       trazo.style.stroke = tipoCarta.color;
       trazo.style.color = tipoCarta.color;
@@ -177,12 +204,10 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Lleva los hilos a su sitio; con `clave`, solo los de ese retrato. */
-  #moverHilos(clave = null, medidas = this.element?.querySelector(".jtrn-tablero")) {
-    if (!medidas) return;
-    const { clientWidth: ancho, clientHeight: alto } = medidas;
+  #moverHilos(clave = null) {
     const px = (k) => {
       const p = this.#puntos.get(k);
-      return { x: p.x * ancho, y: p.y * alto };
+      return { x: p.x * HOJA.ancho, y: p.y * HOJA.alto };
     };
     for (const { hilo: h, trazo, chapa } of this.#trazos) {
       if (clave && h.de !== clave && h.a !== clave) continue;
@@ -193,70 +218,153 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /* ---------------------------------------- Vista ---------------------------------------- */
+
+  #aplicarVista() {
+    const tablero = this.element?.querySelector(".jtrn-tablero");
+    if (!tablero) return;
+    if (this.#automatica)
+      this.#vista = encuadrar([...this.#puntos.values()], {
+        ancho: tablero.clientWidth,
+        alto: tablero.clientHeight,
+      });
+    const { x, y, zoom } = this.#vista;
+    tablero.style.setProperty("--jtrn-x", `${x}px`);
+    tablero.style.setProperty("--jtrn-y", `${y}px`);
+    tablero.style.setProperty("--jtrn-zoom", zoom);
+    tablero.classList.toggle("lejos", zoom < 0.6);
+    tablero.querySelector(".jtrn-porcentaje").textContent = `${Math.round(zoom * 100)} %`;
+  }
+
+  #ponerVista(vista) {
+    this.#automatica = false;
+    this.#vista = vista;
+    this.#aplicarVista();
+  }
+
+  /** Punto del ratón dentro del tablero, sin contar el marco. */
+  #enTablero({ clientX, clientY }, tablero) {
+    const caja = tablero.getBoundingClientRect();
+    return { x: clientX - caja.left - tablero.clientLeft, y: clientY - caja.top - tablero.clientTop };
+  }
+
+  #rueda(evento, tablero) {
+    evento.preventDefault();
+    if (this.#arrastrando) return;
+    // Firefox puede medir la rueda en líneas; un panel táctil manda muchos pasos pequeños
+    const paso = evento.deltaY * (evento.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1);
+    const factor = Math.exp(-Math.max(-150, Math.min(150, paso)) * 0.0015);
+    this.#ponerVista(acercar(this.#vista, factor, this.#enTablero(evento, tablero)));
+  }
+
+  #desplazar(evento, tablero) {
+    const { x, y, zoom } = this.#vista;
+    this.#seguir(evento, tablero, {
+      mover: (dx, dy) => this.#ponerVista({ x: x + dx, y: y + dy, zoom }),
+    });
+  }
+
+  /** Al llegar con el teclado a un retrato que no se ve, se centra. */
+  #asomar(nodo) {
+    if (!nodo.matches(":focus-visible")) return;
+    const tablero = this.element.querySelector(".jtrn-tablero");
+    const [n, caja] = [nodo.getBoundingClientRect(), tablero.getBoundingClientRect()];
+    if (n.left >= caja.left && n.right <= caja.right && n.top >= caja.top && n.bottom <= caja.bottom) return;
+    const { x, y, zoom } = this.#vista;
+    this.#ponerVista({
+      x: x + (caja.left + caja.right - n.left - n.right) / 2,
+      y: y + (caja.top + caja.bottom - n.top - n.bottom) / 2,
+      zoom,
+    });
+  }
+
+  static #pulsarZoom(_evento, target) {
+    const { clientWidth, clientHeight } = this.element.querySelector(".jtrn-tablero");
+    this.#ponerVista(
+      acercar(this.#vista, Number(target.dataset.factor), { x: clientWidth / 2, y: clientHeight / 2 })
+    );
+  }
+
+  static #encajar() {
+    this.#automatica = true;
+    this.#aplicarVista();
+  }
+
   /* ---------------------------------------- Arrastrar ---------------------------------------- */
 
   /**
-   * El retrato sigue al ratón con `translate` y como mucho una vez por fotograma. Solo se mueven sus hilos, y el
-   * tablero se mide una vez, al empezar. Al soltar no se repinta la ventana, salvo que algo cambiara entretanto.
+   * Sigue al puntero desde que se pulsa `elemento` hasta que se suelta. `mover(dx, dy)` se llama como mucho una vez
+   * por fotograma; `soltar()`, si se ha movido; `pulsar()`, si no. Mientras tanto la ventana no se repinta: si algo
+   * cambia, se hace al soltar.
    */
-  #arrastrar(evento, nodo) {
+  #seguir(evento, elemento, { mover, soltar, pulsar }) {
     if (evento.button !== 0 || this.#arrastrando) return;
-    const { clave } = nodo.dataset;
-    const { clientWidth, clientHeight } = nodo.parentElement;
-    const medidas = { clientWidth, clientHeight };
     const inicio = { x: evento.clientX, y: evento.clientY };
-    const partida = this.#puntos.get(clave);
     let raton = inicio;
     let movido = false;
     let fotograma = 0;
-    nodo.setPointerCapture(evento.pointerId);
+    elemento.setPointerCapture(evento.pointerId);
 
     const pintar = () => {
       fotograma = 0;
-      const punto = {
-        x: partida.x + (raton.x - inicio.x) / clientWidth,
-        y: partida.y + (raton.y - inicio.y) / clientHeight,
-      };
-      const p = colocar([clave], { [clave]: punto }).get(clave);
-      this.#puntos.set(clave, p);
-      nodo.style.translate = `${(p.x - partida.x) * clientWidth}px ${(p.y - partida.y) * clientHeight}px`;
-      this.#moverHilos(clave, medidas);
+      mover(raton.x - inicio.x, raton.y - inicio.y);
     };
-    const mover = (e) => {
+    const alMover = (e) => {
       raton = { x: e.clientX, y: e.clientY };
       if (!movido) {
         if (Math.hypot(raton.x - inicio.x, raton.y - inicio.y) < 5) return;
         movido = this.#arrastrando = true;
-        nodo.classList.add("arrastrando");
+        elemento.classList.add("arrastrando");
       }
       fotograma ||= requestAnimationFrame(pintar);
     };
-    const soltar = (e) => {
-      nodo.removeEventListener("pointermove", mover);
-      nodo.removeEventListener("pointerup", soltar);
-      nodo.removeEventListener("pointercancel", soltar);
+    const alSoltar = (e) => {
+      elemento.removeEventListener("pointermove", alMover);
+      elemento.removeEventListener("pointerup", alSoltar);
+      elemento.removeEventListener("pointercancel", alSoltar);
       cancelAnimationFrame(fotograma);
       if (!movido) {
-        if (e.type === "pointerup") this.#elegirNodo(clave);
+        if (e.type === "pointerup") pulsar?.();
         return;
       }
       if (fotograma) pintar();
-      const p = this.#puntos.get(clave);
-      nodo.style.left = `${p.x * 100}%`;
-      nodo.style.top = `${p.y * 100}%`;
-      nodo.style.translate = "";
-      nodo.classList.remove("arrastrando");
+      elemento.classList.remove("arrastrando");
       this.#arrastrando = false;
       const repintar = this.#repintar;
       this.#repintar = false;
       intentar(async () => {
-        await this.#guardarPuntos();
+        await soltar?.();
         if (repintar) this.render();
       });
     };
-    nodo.addEventListener("pointermove", mover);
-    nodo.addEventListener("pointerup", soltar);
-    nodo.addEventListener("pointercancel", soltar);
+    elemento.addEventListener("pointermove", alMover);
+    elemento.addEventListener("pointerup", alSoltar);
+    elemento.addEventListener("pointercancel", alSoltar);
+  }
+
+  /** El retrato se mueve con `translate` y solo arrastra sus hilos. Al soltar no hace falta repintar la ventana. */
+  #arrastrar(evento, nodo) {
+    const { clave } = nodo.dataset;
+    const partida = this.#puntos.get(clave);
+    const { zoom } = this.#vista;
+    this.#seguir(evento, nodo, {
+      mover: (dx, dy) => {
+        this.#automatica = false;
+        const punto = { x: partida.x + dx / zoom / HOJA.ancho, y: partida.y + dy / zoom / HOJA.alto };
+        const p = colocar([clave], { [clave]: punto }).get(clave);
+        this.#puntos.set(clave, p);
+        nodo.style.translate = `${(p.x - partida.x) * HOJA.ancho}px ${(p.y - partida.y) * HOJA.alto}px`;
+        this.#moverHilos(clave);
+      },
+      soltar: () => {
+        const p = this.#puntos.get(clave);
+        nodo.style.left = `${p.x * 100}%`;
+        nodo.style.top = `${p.y * 100}%`;
+        nodo.style.translate = "";
+        return this.#guardarPuntos();
+      },
+      pulsar: () => this.#elegirNodo(clave),
+    });
   }
 
   /** Se guardan todos los nodos: así, al entrar uno nuevo, los que ya estaban no se mueven. */
@@ -272,10 +380,12 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
     if (datos.type !== "Actor") return;
     const actor = await fromUuid(datos.uuid);
     if (!actor || game.actors.get(actor.id) !== actor) return ui.notifications.warn(t("Avisos.SoloMundo"));
-    const caja = tablero.getBoundingClientRect();
+    const { x, y } = this.#enTablero(evento, tablero);
+    const vista = this.#vista;
+    this.#automatica = false;
     this.#puntos.set(claveActor(actor.id), {
-      x: (evento.clientX - caja.left) / caja.width,
-      y: (evento.clientY - caja.top) / caja.height,
+      x: (x - vista.x) / vista.zoom / HOJA.ancho,
+      y: (y - vista.y) / vista.zoom / HOJA.alto,
     });
     if (!estaEnRed(actor)) await meterEnRed(actor);
     await this.#guardarPuntos();
@@ -321,6 +431,7 @@ export class Corcho extends HandlebarsApplicationMixin(ApplicationV2) {
   static #recolocar() {
     return intentar(async () => {
       await game.settings.set(MODULE_ID, "posiciones", {});
+      this.#automatica = true;
       this.render();
     });
   }

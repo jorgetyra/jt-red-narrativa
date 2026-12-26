@@ -1,39 +1,67 @@
 <div class="jtrn-corcho-cuerpo">
   <div class="jtrn-tablero">
-    <svg aria-hidden="true">
-      <defs>
-        <marker id="jtrn-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
-        </marker>
-      </defs>
-    </svg>
-    {{#each chapas}}
-      <button
-        type="button"
-        class="jtrn-chapa {{estado}} {{#if apagada}}apagada{{/if}}"
-        style="--jtrn-hilo: {{tipoCarta.color}}"
-        data-action="elegirHilo"
-        data-conexion="{{id}}"
-        data-tooltip
-        aria-label="{{de.nombre}} → {{a.nombre}}: {{tipoCarta.nombre}} ({{estadoNombre}})"
-      ><i class="{{#if oculta}}fa-solid fa-eye-slash{{else}}{{tipoCarta.icono}}{{/if}}" inert></i></button>
-    {{/each}}
-    {{#each nodos}}
-      <button
-        type="button"
-        class="jtrn-nodo {{#if pj}}pj{{/if}} {{#if elegido}}elegido{{/if}}"
-        style="left: {{izquierda}}%; top: {{arriba}}%"
-        data-clave="{{clave}}"
-      >
-        {{#if img}}<img src="{{img}}" alt="" draggable="false" />{{else}}<i class="fa-solid fa-quote-left" inert></i>{{/if}}
-        <span>{{nombre}}</span>
-      </button>
-    {{/each}}
+    <div class="jtrn-lienzo" style="width: {{hoja.ancho}}px; height: {{hoja.alto}}px">
+      <svg aria-hidden="true">
+        <defs>
+          <marker id="jtrn-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
+          </marker>
+        </defs>
+      </svg>
+      {{#each chapas}}
+        <button
+          type="button"
+          class="jtrn-chapa {{estado}} {{#if cerrada}}cerrada{{/if}} {{#if apagada}}apagada{{/if}}"
+          style="--jtrn-hilo: {{tipoCarta.color}}"
+          data-action="elegirHilo"
+          data-conexion="{{id}}"
+          data-tooltip
+          aria-label="{{de.nombre}} → {{a.nombre}}: {{tipoCarta.nombre}} ({{#if cerrada}}{{localize 'JTRN.Estados.cerrada'}}{{else}}{{estadoNombre}}{{/if}})"
+        ><i class="{{#if oculta}}fa-solid fa-eye-slash{{else}}{{tipoCarta.icono}}{{/if}}" inert></i></button>
+      {{/each}}
+      {{#each nodos}}
+        <button
+          type="button"
+          class="jtrn-nodo {{#if pj}}pj{{/if}} {{#if elegido}}elegido{{/if}}"
+          style="left: {{izquierda}}%; top: {{arriba}}%"
+          data-clave="{{clave}}"
+        >
+          {{#if img}}<img src="{{img}}" alt="" draggable="false" />{{else}}<i class="fa-solid fa-quote-left" inert></i>{{/if}}
+          <span>{{nombre}}</span>
+        </button>
+      {{/each}}
+    </div>
     {{#if vacio}}
       <p class="jtrn-papel">{{#if esDJ}}{{localize "JTRN.Corcho.VacioDJ"}}{{else}}{{localize
             "JTRN.Corcho.Vacio"
           }}{{/if}}</p>
     {{/if}}
+    <div class="jtrn-zoom">
+      <button
+        type="button"
+        class="icon fa-solid fa-minus"
+        data-action="zoom"
+        data-factor="0.8"
+        data-tooltip
+        aria-label="{{localize 'JTRN.Corcho.Alejar'}}"
+      ></button>
+      <span class="jtrn-porcentaje"></span>
+      <button
+        type="button"
+        class="icon fa-solid fa-plus"
+        data-action="zoom"
+        data-factor="1.25"
+        data-tooltip
+        aria-label="{{localize 'JTRN.Corcho.Acercar'}}"
+      ></button>
+      <button
+        type="button"
+        class="icon fa-solid fa-expand"
+        data-action="encajar"
+        data-tooltip
+        aria-label="{{localize 'JTRN.Corcho.Encajar'}}"
+      ></button>
+    </div>
   </div>
 
   <aside class="jtrn-panel">
@@ -48,6 +76,17 @@
           aria-pressed="{{encendido}}"
         ><i class="{{icono}}" inert></i> {{nombre}} <small>{{cuantas}}</small></button>
       {{/each}}
+      {{#if cerradas.cuantas}}
+        <button
+          type="button"
+          class="{{#unless cerradas.encendido}}apagado{{/unless}}"
+          style="--jtrn-hilo: #55505f"
+          data-action="filtrar"
+          data-tipo="{{cerradas.id}}"
+          aria-pressed="{{cerradas.encendido}}"
+        ><i class="fa-solid fa-flag-checkered" inert></i>
+          {{localize "JTRN.Corcho.Cerradas"}} <small>{{cerradas.cuantas}}</small></button>
+      {{/if}}
     </div>
 
     {{#if elegida}}
@@ -110,6 +149,8 @@
       <button type="button" data-action="recolocar"><i class="fa-solid fa-circle-nodes" inert></i>
         {{localize "JTRN.Corcho.Recolocar"}}</button>
       {{#if esDJ}}
+        <button type="button" data-action="sesion"><i class="fa-solid fa-clapperboard" inert></i>
+          {{localize "JTRN.Sesion.Titulo"}}</button>
         <button type="button" data-action="baraja"><i class="fa-solid fa-cards-blank" inert></i>
           {{localize "JTRN.Baraja.Titulo"}}</button>
       {{/if}}

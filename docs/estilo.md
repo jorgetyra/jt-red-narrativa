@@ -41,3 +41,5 @@ Hilo continuo: en firme. Discontinuo: pendiente o por hablar. De puntos: rechaza
 ## Historial
 
 - **2026-12-26** · Plantilla inicial del boilerplate.
+- **2026-12-26** · Textura del corcho: grano irregular, nunca una cuadrícula de puntos (cansa la vista). Las vetas se ven de cerca y se
+  desvanecen al alejar el zoom.

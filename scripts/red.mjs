@@ -47,7 +47,52 @@ export function limpiar(id, datos) {
       todos: datos.revelada?.todos === true,
       a: Array.isArray(datos.revelada?.a) ? datos.revelada.a.filter((u) => typeof u === "string") : [],
     },
+    // Al reabrirla se quita la fecha, pero se guarda el texto por si se vuelve a cerrar
+    cerrada: Number(datos.cierre?.fecha) > 0,
+    cierre: texto(datos.cierre?.texto),
+    salidas: Array.isArray(datos.salidas)
+      ? datos.salidas.filter((f) => Number.isFinite(f)).sort((a, b) => a - b)
+      : [],
   };
+}
+
+/** Días de calendario entre dos fechas (ms), no periodos de 24 horas: anoche es ayer. */
+export function diasEntre(antes, ahora) {
+  const dia = (ms) => {
+    const f = new Date(ms);
+    return Date.UTC(f.getFullYear(), f.getMonth(), f.getDate());
+  };
+  return Math.round((dia(ahora) - dia(antes)) / 86_400_000);
+}
+
+/** Marca que la carta ha salido hoy o, si ya estaba marcada hoy, lo quita. */
+export function alternarSalida(salidas, ahora) {
+  const otras = salidas.filter((f) => diasEntre(f, ahora) !== 0);
+  return otras.length < salidas.length ? otras : [...otras, ahora];
+}
+
+/**
+ * Para preparar la sesión: las cartas en firme y abiertas de cada protagonista (las que juega y las que le dedican),
+ * primero quien lleva más tiempo sin que salga ninguna. Lo que no toca a ningún protagonista va al final, con
+ * `actor` null.
+ */
+export function porProtagonista(protagonistas, conexiones) {
+  const ultima = (c) => c.salidas.at(-1) ?? 0;
+  const abiertas = conexiones
+    .filter((c) => !c.cerrada && c.estado === "aceptada")
+    .sort((a, b) => ultima(a) - ultima(b));
+  const toca = (c, actor) => c.origen === actor || c.destino.id === actor;
+  const grupos = protagonistas
+    .map((actor) => {
+      const cartas = abiertas.filter((c) => toca(c, actor));
+      // Una carta ya cerrada también le dio protagonismo
+      const suyas = conexiones.filter((c) => toca(c, actor));
+      return { actor, cartas, ultima: Math.max(0, ...suyas.map(ultima)) };
+    })
+    .sort((a, b) => a.ultima - b.ultima);
+  const resto = abiertas.filter((c) => !protagonistas.some((actor) => toca(c, actor)));
+  if (resto.length) grupos.push({ actor: null, cartas: resto, ultima: Math.max(...resto.map(ultima)) });
+  return grupos;
 }
 
 /** Si se cambia la carta después de responderla (rev distinta), vuelve a estar pendiente. */
@@ -65,9 +110,12 @@ export function esVisible(c, { esDJ, usuario, misActores }) {
   return misActores.has(c.origen) || misActores.has(c.destino.id);
 }
 
-/** Reglas del vídeo que incumple `nueva` frente a las demás cartas de su mismo origen: «tipo» o «destino». */
+/**
+ * Reglas del vídeo que incumple `nueva` frente a las demás cartas de su mismo origen: «tipo» o «destino». Las
+ * cerradas no cuentan: al acabar una historia queda sitio para otra.
+ */
 export function repeticiones(nueva, conexiones) {
-  const otras = conexiones.filter((c) => c.origen === nueva.origen && c.id !== nueva.id);
+  const otras = conexiones.filter((c) => c.origen === nueva.origen && c.id !== nueva.id && !c.cerrada);
   const repetidas = [];
   if (otras.some((c) => c.tipo === nueva.tipo)) repetidas.push("tipo");
   if (otras.some((c) => claveDestino(c.destino) === claveDestino(nueva.destino))) repetidas.push("destino");
@@ -79,27 +127,76 @@ export function huecos(actores, conexiones, activos) {
   return actores
     .map((actor) => ({
       actor,
-      tipos: activos.filter((tipo) => !conexiones.some((c) => c.origen === actor && c.tipo === tipo)),
+      tipos: activos.filter(
+        (tipo) => !conexiones.some((c) => c.origen === actor && c.tipo === tipo && !c.cerrada)
+      ),
     }))
     .filter((h) => h.tipos.length);
 }
 
-const acotar = (v) => Math.min(0.94, Math.max(0.06, v));
-
-/** Posición (0-1) de cada nodo: la guardada o, si no hay, su sitio en una elipse. */
-export function colocar(claves, guardadas = {}) {
-  return new Map(
-    claves.map((clave, i) => {
-      const g = guardadas[clave];
-      if (Number.isFinite(g?.x) && Number.isFinite(g?.y)) return [clave, { x: acotar(g.x), y: acotar(g.y) }];
-      const angulo = (2 * Math.PI * i) / claves.length - Math.PI / 2;
-      return [clave, { x: 0.5 + 0.38 * Math.cos(angulo), y: 0.48 + 0.36 * Math.sin(angulo) }];
-    })
-  );
-}
+/**
+ * Medida de referencia del corcho, en píxeles a zoom 1. Las posiciones se guardan en fracciones de esta hoja, pero no
+ * terminan en ella: el corcho sigue por todos lados. El tope solo evita que un retrato se pierda muy lejos.
+ */
+export const HOJA = { ancho: 780, alto: 660 };
+const acotar = (v) => Math.min(8, Math.max(-7, v));
 
 /** Lo que ocupa una foto alrededor de su punto: a los lados, por encima y por debajo (con el nombre). */
 const FOTO = { lado: 46, arriba: 48, abajo: 62 };
+
+const seTocan = (p, q) =>
+  Math.abs(p.x - q.x) * HOJA.ancho < FOTO.lado * 2 + 8 &&
+  Math.abs(p.y - q.y) * HOJA.alto < FOTO.arriba + FOTO.abajo;
+
+/**
+ * Posición de cada nodo, en fracciones de la hoja: la guardada o, si no hay, su sitio en una elipse que crece con el
+ * número de nodos. Si ese sitio está ocupado, se aleja del centro hasta encontrar hueco.
+ */
+export function colocar(claves, guardadas = {}) {
+  const puntos = new Map();
+  for (const clave of claves) {
+    const g = guardadas[clave];
+    if (Number.isFinite(g?.x) && Number.isFinite(g?.y)) puntos.set(clave, { x: acotar(g.x), y: acotar(g.y) });
+  }
+  for (const [i, clave] of claves.entries()) {
+    if (puntos.has(clave)) continue;
+    const angulo = (2 * Math.PI * i) / claves.length - Math.PI / 2;
+    const en = (radio) => ({
+      x: 0.5 + 0.38 * radio * Math.cos(angulo),
+      y: 0.48 + 0.36 * radio * Math.sin(angulo),
+    });
+    let radio = Math.max(1, claves.length / 10);
+    while ([...puntos.values()].some((p) => seTocan(p, en(radio))) && radio < 15) radio += 0.2;
+    puntos.set(clave, en(radio));
+  }
+  // En el orden pedido: el de los retratos en pantalla
+  return new Map(claves.map((clave) => [clave, puntos.get(clave)]));
+}
+
+/** Vista del corcho: un punto de la hoja (px) se pinta en `p * zoom + desplazamiento`. */
+export const ZOOM = { min: 0.2, max: 2 };
+const limitarZoom = (z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z));
+
+/** Cambia el zoom dejando quieto el punto `centro` (px de la ventana), que es donde está el ratón. */
+export function acercar({ x, y, zoom }, factor, centro) {
+  const nuevo = limitarZoom(zoom * factor);
+  const k = nuevo / zoom;
+  return { x: centro.x - (centro.x - x) * k, y: centro.y - (centro.y - y) * k, zoom: nuevo };
+}
+
+/** Vista en la que caben todos los nodos, centrados y sin ampliarlos por encima de su tamaño. */
+export function encuadrar(puntos, { ancho, alto }) {
+  if (!puntos.length || !ancho || !alto) return { x: 0, y: 0, zoom: 1 };
+  const xs = puntos.map((p) => p.x * HOJA.ancho);
+  const ys = puntos.map((p) => p.y * HOJA.alto);
+  const [izq, der] = [Math.min(...xs) - FOTO.lado, Math.max(...xs) + FOTO.lado];
+  const [arr, aba] = [Math.min(...ys) - FOTO.arriba, Math.max(...ys) + FOTO.abajo];
+  const margen = 24;
+  const zoom = limitarZoom(
+    Math.min(1, (ancho - margen * 2) / (der - izq), (alto - margen * 2) / (aba - arr))
+  );
+  return { x: ancho / 2 - ((izq + der) / 2) * zoom, y: alto / 2 - ((arr + aba) / 2) * zoom, zoom };
+}
 
 /**
  * Hilo entre dos puntos en píxeles. `indice` de `total` separa los hilos de una misma pareja. La punta se

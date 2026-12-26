@@ -1,0 +1,21 @@
+<div class="jtrn-cuerpo">
+  <p>{{localize "JTRN.Sesion.Explicacion"}}</p>
+  {{#each grupos}}
+    <section class="jtrn-grupo">
+      <header class="jtrn-cabecera">
+        {{#if img}}<img src="{{img}}" alt="" />{{/if}}
+        <div>
+          <h3>{{nombre}}</h3>
+          <p>{{#if ultima}}{{localize "JTRN.Sesion.Ultima" cuando=ultima}}{{else}}{{localize
+                "JTRN.Sesion.Nunca"
+              }}{{/if}}</p>
+        </div>
+      </header>
+      {{#each cartas}}{{> jtrn-ficha this}}{{else}}<p class="jtrn-vacio">{{localize
+            "JTRN.Sesion.SinCartas"
+          }}</p>{{/each}}
+    </section>
+  {{else}}
+    <p class="jtrn-vacio">{{localize "JTRN.Sesion.Vacio"}}</p>
+  {{/each}}
+</div>

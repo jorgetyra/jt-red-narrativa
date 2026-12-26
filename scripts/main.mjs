@@ -5,11 +5,13 @@ import { MODULE_ID, log, t } from "./constants.mjs";
 import { Baraja } from "./apps/baraja.mjs";
 import { Cartas } from "./apps/cartas.mjs";
 import { Corcho } from "./apps/corcho.mjs";
+import { Sesion } from "./apps/sesion.mjs";
 import { conexion, esProtagonista, estaEnRed, meterEnRed, pendientes, registrarAjustes } from "./datos.mjs";
 
 /** Repinta las ventanas abiertas y el contador de la barra lateral. */
 const refrescar = foundry.utils.debounce(() => {
-  for (const id of ["jtrn-cartas", "jtrn-corcho"]) foundry.applications.instances.get(id)?.render();
+  for (const id of ["jtrn-cartas", "jtrn-corcho", "jtrn-sesion"])
+    foundry.applications.instances.get(id)?.render();
   for (const barra of document.querySelectorAll(".jtrn-accesos")) contador(barra);
 }, 50);
 
@@ -24,8 +26,11 @@ function contador(barra) {
 function avisar(cambios) {
   const { conexiones = {}, respuestas = {} } = cambios;
   for (const [id, datos] of Object.entries(conexiones)) {
-    const c = datos?.rev && conexion(id);
-    if (c && c.meToca && c.estado === "pendiente")
+    const c = conexion(id);
+    if (!c) continue;
+    if (datos?.cierre?.fecha > 0 && !game.user.isGM)
+      ui.notifications.info(t("Avisos.Cerrada", { nombre: c.a.nombre, carta: c.tipoCarta.nombre }));
+    if (datos?.rev && c.meToca && c.estado === "pendiente")
       ui.notifications.info(t("Avisos.TePropone", { nombre: c.de.nombre, carta: c.tipoCarta.nombre }));
   }
   for (const id of Object.keys(respuestas)) {
@@ -51,6 +56,7 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = {
     abrirCartas: (actorId) => Cartas.abrir(actorId),
     abrirCorcho: () => Corcho.abrir(),
+    abrirSesion: () => Sesion.abrir(),
   };
   const plantilla = (nombre) => `modules/${MODULE_ID}/templates/${nombre}.hbs`;
   foundry.applications.handlebars.loadTemplates({

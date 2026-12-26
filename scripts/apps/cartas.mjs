@@ -40,7 +40,7 @@ export class Cartas extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor) return { ...contexto, reveladas, esDJ: game.user.isGM };
 
     this.actorId = actor.id;
-    const suyas = visibles.filter((c) => c.origen === actor.id);
+    const suyas = visibles.filter((c) => c.origen === actor.id && !c.cerrada);
     const huecos = tipos().filter((x) => x.activo && !suyas.some((c) => c.tipo === x.id));
     const esDJ = game.user.isGM;
     return {
@@ -52,7 +52,8 @@ export class Cartas extends HandlebarsApplicationMixin(ApplicationV2) {
       suyas,
       huecos,
       puedeOtra: !huecos.length && (esDJ || !game.settings.get(MODULE_ID, "sinRepetir")),
-      recibidas: visibles.filter((c) => c.destino.id === actor.id && !c.consigo),
+      recibidas: visibles.filter((c) => c.destino.id === actor.id && !c.consigo && !c.cerrada),
+      cerradas: visibles.filter((c) => c.cerrada && (c.origen === actor.id || c.destino.id === actor.id)),
       reveladas: esDJ ? [] : reveladas,
       explicacion: t("Cartas.Explicacion", { nombre: actor.name }),
     };

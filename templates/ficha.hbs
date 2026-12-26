@@ -1,5 +1,5 @@
 {{! Una conexión escrita, con las acciones que le corresponden al usuario. }}
-<article class="jtrn-ficha {{estado}}" data-conexion="{{id}}" style="--jtrn-hilo: {{tipoCarta.color}}">
+<article class="jtrn-ficha {{estado}} {{#if cerrada}}cerrada{{/if}}" data-conexion="{{id}}" style="--jtrn-hilo: {{tipoCarta.color}}">
   <header>
     <span class="jtrn-quien">
       {{#if de.img}}<img src="{{de.img}}" alt="" />{{/if}}{{de.nombre}}
@@ -18,16 +18,20 @@
       }}</p>{{/if}}
   {{#if comentario}}<p class="jtrn-comentario"><i class="fa-solid fa-comment" inert></i>
       {{comentario}}</p>{{/if}}
+  {{#if cerrada}}{{#if cierre}}<p class="jtrn-cierre"><i class="fa-solid fa-flag-checkered" inert></i>
+        {{cierre}}</p>{{/if}}{{/if}}
   {{#if @root.esDJ}}
     {{#if nota}}<p class="jtrn-nota"><i class="fa-solid fa-user-secret" inert></i> {{nota}}</p>{{/if}}
   {{/if}}
   <footer>
-    <span class="jtrn-estado">{{estadoNombre}}{{#if (eq estado "pendiente")}}: {{esperando}}{{/if}}</span>
+    <span class="jtrn-estado">{{#if cerrada}}{{localize "JTRN.Estados.cerrada"}}{{else}}{{estadoNombre}}{{#if (eq estado "pendiente")}}: {{esperando}}{{/if}}{{/if}}</span>
     {{#if @root.esDJ}}
       {{#if oculta}}<span class="jtrn-estado"><i class="fa-solid fa-eye-slash" inert></i>
           {{localize "JTRN.Ficha.Oculta"}}</span>{{/if}}
       {{#if esRevelada}}<span class="jtrn-estado"><i class="fa-solid fa-eye" inert></i>
           {{localize "JTRN.Ficha.Revelada"}}</span>{{/if}}
+      {{#if ultimaSalida}}<span class="jtrn-estado"><i class="fa-solid fa-clapperboard" inert></i>
+          {{localize "JTRN.Ficha.Salio" cuando=ultimaSalida}}</span>{{/if}}
     {{/if}}
     <span class="jtrn-botones">
       {{#if meToca}}
@@ -37,6 +41,21 @@
       {{#if @root.esDJ}}
         <button type="button" data-action="revelar"><i class="fa-solid fa-eye" inert></i>
           {{localize "JTRN.Ficha.Revelar"}}</button>
+      {{/if}}
+      {{#if puedeCerrar}}
+        <button
+          type="button"
+          class="{{#if salioHoy}}marcado{{/if}}"
+          data-action="salida"
+          data-tooltip="JTRN.Ficha.SalidaPista"
+          aria-pressed="{{salioHoy}}"
+        ><i class="fa-solid fa-clapperboard" inert></i> {{localize "JTRN.Ficha.Salida"}}</button>
+        <button type="button" data-action="cerrar"><i class="fa-solid fa-flag-checkered" inert></i>
+          {{localize "JTRN.Ficha.Cerrar"}}</button>
+      {{/if}}
+      {{#if puedeReabrir}}
+        <button type="button" data-action="reabrir"><i class="fa-solid fa-rotate-left" inert></i>
+          {{localize "JTRN.Ficha.Reabrir"}}</button>
       {{/if}}
       {{#if puedeEditar}}
         <button
