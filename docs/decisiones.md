@@ -11,7 +11,8 @@ Formato: fecha · decisión · motivo. Las decisiones pendientes se preguntan a 
   YAML con `@foundryvtt/foundryvtt-cli`, ESLint y Prettier. Git solo local (rama `main`).
 - **2026-12-26** · **Módulo solo en español**: `module.json` declara `es` y `en` apuntando a `lang/es.json`, porque el
   Foundry de Jorge Villalonga está en inglés y así se ven los textos en español.
-- **2026-12-26** · **Uso privado.** Nada se publica ni se distribuye sin preguntar.
+- **2026-12-26** · **Repositorio público** en GitHub (`jorgetyra/jt-red-narrativa`), decidido por Jorge Villalonga. Antes
+  era de uso privado. Las publicaciones (releases) se siguen preguntando. Commits con el correo anónimo de GitHub.
 
 ### Contenido y Foundry
 - **2026-12-26** · Aplica la técnica del vídeo «Mi SECRETO para OBSESIONAR a mis JUGADORES» (LynxD&D,

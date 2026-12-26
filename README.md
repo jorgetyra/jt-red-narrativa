@@ -4,7 +4,10 @@ Red narrativa de deudas, rencores y secretos entre personajes jugadores y PNJ, c
 
 Módulo de Foundry VTT v13. Autor: Jorge Villalonga.
 
-> Uso privado.
+## Instalación
+
+Descarga el código (*Code → Download ZIP*), descomprímelo en `Data/modules/jt-red-narrativa`, de forma que
+`module.json` quede justo dentro de esa carpeta, reinicia Foundry y activa el módulo en tu mundo.
 
 ## Cómo se usa
 
@@ -34,7 +37,12 @@ Para macros: `game.modules.get("jt-red-narrativa").api.abrirCartas()`, `.abrirCo
 
 ## Créditos
 
-Técnica y cartas ilustradas de [LynxD&D](https://www.youtube.com/@lynxdnd), publicadas gratis en su Patreon.
+La técnica de la red narrativa y las cartas ilustradas (`assets/cartas/`) son de
+[LynxD&D](https://www.youtube.com/@lynxdnd): vídeo
+[«Mi SECRETO para OBSESIONAR a mis JUGADORES»](https://www.youtube.com/watch?v=czm_TXpssyU) y
+[ayuda de juego gratuita en Patreon](https://www.patreon.com/LynxDnD/posts/ayuda-de-juego-179184018). Su autor las
+publica bajo Creative Commons, según explica en el vídeo. Aquí están recortadas de las hojas originales y convertidas a
+WebP; la carta en blanco también sale de ellas. Este módulo no es oficial ni está avalado por LynxD&D.
 
 ## Desarrollo
 

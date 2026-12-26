@@ -130,7 +130,8 @@ Node está en `C:\Program Files\nodejs`. Si `node` no aparece en el PATH de Bash
 
 ## Derechos de autor
 
-El módulo es de **uso privado**: no publiques el repositorio ni generes manifiestos de descarga pública sin
-preguntar.
+El repositorio es **público**: no subas nada con copyright ajeno ni datos personales. No generes releases ni manifiestos
+de descarga sin preguntar. Las cartas son de LynxD&D (Creative Commons): conserva la atribución del README.
+
 - Las referencias de `referencia/` son manuales con copyright: están fuera de git (enlaces a `../_referencia`).
   No copies su contenido dentro del proyecto.
