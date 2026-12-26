@@ -13,6 +13,7 @@ Formato: fecha · decisión · motivo. Las decisiones pendientes se preguntan a 
   Foundry de Jorge Villalonga está en inglés y así se ven los textos en español.
 - **2026-12-26** · **Repositorio público** en GitHub (`jorgetyra/jt-red-narrativa`), decidido por Jorge Villalonga. Antes
   era de uso privado. Las publicaciones (releases) se siguen preguntando. Commits con el correo anónimo de GitHub.
+- **2026-12-26** · Código con licencia **MIT**; las cartas y las skills de terceros conservan la suya.
 
 ### Contenido y Foundry
 - **2026-12-26** · Aplica la técnica del vídeo «Mi SECRETO para OBSESIONAR a mis JUGADORES» (LynxD&D,

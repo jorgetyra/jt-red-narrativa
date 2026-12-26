@@ -44,6 +44,11 @@ La técnica de la red narrativa y las cartas ilustradas (`assets/cartas/`) son d
 publica bajo Creative Commons, según explica en el vídeo. Aquí están recortadas de las hojas originales y convertidas a
 WebP; la carta en blanco también sale de ellas. Este módulo no es oficial ni está avalado por LynxD&D.
 
+## Licencia
+
+El código es [MIT](LICENSE). Quedan fuera las cartas de `assets/cartas/`, que son de LynxD&D (ver *Créditos*), y las
+skills de `.claude/skills/` adaptadas de terceros, que conservan la licencia indicada en cada una.
+
 ## Desarrollo
 
 Requisitos: Node.js LTS y Foundry VTT v13 (comprueba lo instalado con `npm run -s plataforma`).
