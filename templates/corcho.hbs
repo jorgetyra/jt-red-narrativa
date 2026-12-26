@@ -1,0 +1,118 @@
+<div class="jtrn-corcho-cuerpo">
+  <div class="jtrn-tablero">
+    <svg aria-hidden="true">
+      <defs>
+        <marker id="jtrn-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
+        </marker>
+      </defs>
+    </svg>
+    {{#each chapas}}
+      <button
+        type="button"
+        class="jtrn-chapa {{estado}} {{#if apagada}}apagada{{/if}}"
+        style="--jtrn-hilo: {{tipoCarta.color}}"
+        data-action="elegirHilo"
+        data-conexion="{{id}}"
+        data-tooltip
+        aria-label="{{de.nombre}} → {{a.nombre}}: {{tipoCarta.nombre}} ({{estadoNombre}})"
+      ><i class="{{#if oculta}}fa-solid fa-eye-slash{{else}}{{tipoCarta.icono}}{{/if}}" inert></i></button>
+    {{/each}}
+    {{#each nodos}}
+      <button
+        type="button"
+        class="jtrn-nodo {{#if pj}}pj{{/if}} {{#if elegido}}elegido{{/if}}"
+        style="left: {{izquierda}}%; top: {{arriba}}%"
+        data-clave="{{clave}}"
+      >
+        {{#if img}}<img src="{{img}}" alt="" draggable="false" />{{else}}<i class="fa-solid fa-quote-left" inert></i>{{/if}}
+        <span>{{nombre}}</span>
+      </button>
+    {{/each}}
+    {{#if vacio}}
+      <p class="jtrn-papel">{{#if esDJ}}{{localize "JTRN.Corcho.VacioDJ"}}{{else}}{{localize
+            "JTRN.Corcho.Vacio"
+          }}{{/if}}</p>
+    {{/if}}
+  </div>
+
+  <aside class="jtrn-panel">
+    <div class="jtrn-filtros">
+      {{#each tipos}}
+        <button
+          type="button"
+          class="{{#unless encendido}}apagado{{/unless}}"
+          style="--jtrn-hilo: {{color}}"
+          data-action="filtrar"
+          data-tipo="{{id}}"
+          aria-pressed="{{encendido}}"
+        ><i class="{{icono}}" inert></i> {{nombre}} <small>{{cuantas}}</small></button>
+      {{/each}}
+    </div>
+
+    {{#if elegida}}
+      <h3>{{localize "JTRN.Corcho.Hilo"}}
+        <button
+          type="button"
+          class="icon fa-solid fa-xmark"
+          data-action="cerrarDetalle"
+          aria-label="{{localize 'JTRN.Corcho.Cerrar'}}"
+        ></button></h3>
+      {{> jtrn-ficha elegida}}
+    {{else if nodo}}
+      <h3>{{nodo.nombre}}
+        <button
+          type="button"
+          class="icon fa-solid fa-xmark"
+          data-action="cerrarDetalle"
+          aria-label="{{localize 'JTRN.Corcho.Cerrar'}}"
+        ></button></h3>
+      {{#if nodo.puedeVer}}
+        <button type="button" data-action="verCartas" data-actor="{{nodo.actorId}}">
+          <i class="fa-solid fa-cards" inert></i> {{localize "JTRN.Accesos.VerCartas"}}</button>
+      {{/if}}
+      {{#if nodo.puedeSacar}}
+        <button type="button" data-action="sacar" data-actor="{{nodo.actorId}}">
+          <i class="fa-solid fa-link-slash" inert></i> {{localize "JTRN.Accesos.Sacar"}}</button>
+      {{/if}}
+      {{#each nodo.cartas}}{{> jtrn-ficha this}}{{else}}<p class="jtrn-vacio">{{localize
+            "JTRN.Corcho.SinHilos"
+          }}</p>{{/each}}
+    {{else}}
+      <p class="jtrn-vacio">{{#if esDJ}}{{localize "JTRN.Corcho.PistaDJ"}}{{else}}{{localize
+            "JTRN.Corcho.Pista"
+          }}{{/if}}</p>
+      {{#if huecos}}
+        <h3>{{localize "JTRN.Corcho.Huecos"}}</h3>
+        <ul class="jtrn-huecos">
+          {{#each huecos}}
+            <li>
+              <span>{{nombre}}</span>
+              {{#each tipos}}
+                <button
+                  type="button"
+                  class="icon {{icono}}"
+                  style="--jtrn-hilo: {{color}}"
+                  data-action="rellenar"
+                  data-actor="{{../actor}}"
+                  data-tipo="{{id}}"
+                  data-tooltip
+                  aria-label="{{nombre}}"
+                ></button>
+              {{/each}}
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    {{/if}}
+
+    <footer>
+      <button type="button" data-action="recolocar"><i class="fa-solid fa-circle-nodes" inert></i>
+        {{localize "JTRN.Corcho.Recolocar"}}</button>
+      {{#if esDJ}}
+        <button type="button" data-action="baraja"><i class="fa-solid fa-cards-blank" inert></i>
+          {{localize "JTRN.Baraja.Titulo"}}</button>
+      {{/if}}
+    </footer>
+  </aside>
+</div>

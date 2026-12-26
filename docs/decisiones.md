@@ -1,0 +1,32 @@
+# Registro de decisiones
+
+Formato: fecha · decisión · motivo. Las decisiones pendientes se preguntan a Jorge Villalonga antes de implementarlas.
+
+## Tomadas
+
+### Proyecto
+- **2026-12-26** · ID `jt-red-narrativa`, título «JT - Red Narrativa», autor Jorge Villalonga. Prefijo i18n `JTRN` y
+  clase CSS `.jtrn`.
+- **2026-12-26** · Proyecto creado desde `foundry-module-boilerplate`: Node LTS, junction en `Data/modules`, packs en
+  YAML con `@foundryvtt/foundryvtt-cli`, ESLint y Prettier. Git solo local (rama `main`).
+- **2026-12-26** · **Módulo solo en español**: `module.json` declara `es` y `en` apuntando a `lang/es.json`, porque el
+  Foundry de Jorge Villalonga está en inglés y así se ven los textos en español.
+- **2026-12-26** · **Uso privado.** Nada se publica ni se distribuye sin preguntar.
+
+### Contenido y Foundry
+- **2026-12-26** · Aplica la técnica del vídeo «Mi SECRETO para OBSESIONAR a mis JUGADORES» (LynxD&D,
+  https://www.youtube.com/watch?v=czm_TXpssyU): cada personaje tiene una **deuda**, un **rencor** y un **secreto**,
+  sin repetir ni carta ni personaje. Los PNJ rellenan los huecos.
+- **2026-12-26** · **Cualquier sistema**: solo se usan nombre, retrato y permisos de los actores.
+- **2026-12-26** · Una carta con el personaje de otro jugador la **acepta ese jugador**; con un PNJ o un nombre libre,
+  el DJ. El DJ lo ve todo y puede contestar por cualquiera.
+- **2026-12-26** · En el corcho, cada jugador ve **sus conexiones y las reveladas**.
+- **2026-12-26** · Los datos van en **flags de los actores**, ocultos solo en la interfaz: Foundry envía todos los
+  documentos y ajustes a todos los clientes, así que desde la consola se pueden leer (igual que los diarios
+  ocultos). A cambio, los jugadores no necesitan que el DJ esté conectado. Descartado: cifrarlos.
+- **2026-12-26** · Mundo de pruebas: `cyberpunktest`.
+
+## Pendientes (preguntar cuando toquen)
+
+- Licencia exacta de las cartas: en el vídeo dicen «Creative Commons» sin la variante. Mirarla en Patreon
+  (https://www.patreon.com/LynxDnD/posts/ayuda-de-juego-179184018) antes de compartir el módulo.

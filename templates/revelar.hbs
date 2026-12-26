@@ -1,0 +1,10 @@
+<p>{{localize "JTRN.Revelar.Pregunta" de=c.de.nombre a=c.a.nombre carta=c.tipoCarta.nombre}}</p>
+<div class="jtrn-opciones">
+  <label><input type="checkbox" name="todos" {{#if c.revelada.todos}}checked{{/if}} />
+    <strong>{{localize "JTRN.Revelar.Todos"}}</strong></label>
+  {{#each usuarios}}
+    <label><input type="checkbox" name="usuario-{{id}}" {{#if marcado}}checked{{/if}} /> {{nombre}}</label>
+  {{/each}}
+</div>
+<hr />
+<label><input type="checkbox" name="chat" checked /> {{localize "JTRN.Revelar.Chat"}}</label>

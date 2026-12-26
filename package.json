@@ -1,0 +1,35 @@
+{
+  "name": "jt-red-narrativa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Red narrativa de deudas, rencores y secretos entre personajes jugadores y PNJ, con cartas para los jugadores y un corcho para el DJ.",
+  "type": "module",
+  "scripts": {
+    "link": "node tools/link.mjs",
+    "unlink": "node tools/link.mjs --remove",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:json": "node tools/check-json.mjs",
+    "packs:build": "node tools/packs.mjs build",
+    "packs:extract": "node tools/packs.mjs extract",
+    "verify": "npm run lint && npm run format:check && npm run check:json && npm run check:babele && npm test",
+    "id": "node tools/nuevo-id.mjs",
+    "plataforma": "node tools/plataforma.mjs",
+    "check:babele": "node tools/check-babele.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@foundryvtt/foundryvtt-cli": "^3.0.5",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "js-yaml": "^5.5.0",
+    "prettier": "^3.10.1"
+  },
+  "referencias": []
+}

@@ -1,0 +1,62 @@
+<div class="jtrn-cuerpo">
+  <div class="jtrn-formulario">
+    <fieldset class="jtrn-baraja-corta">
+      <legend>{{localize "JTRN.Editor.Carta"}}</legend>
+      {{#each tipos}}
+        <label>
+          <input type="radio" name="tipo" value="{{id}}" {{#if marcado}}checked{{/if}} />
+          {{> jtrn-carta this}}
+        </label>
+      {{/each}}
+    </fieldset>
+
+    <div class="jtrn-campos">
+      <fieldset>
+        <legend>{{localize "JTRN.Editor.ConQuien"}}</legend>
+        <div class="jtrn-destinos">
+          {{#each destinos}}
+            <label>
+              <input type="radio" name="destino" value="{{id}}" {{#if marcado}}checked{{/if}} />
+              <img src="{{img}}" alt="" />
+              <span>{{nombre}}<small>{{detalle}}</small></span>
+            </label>
+          {{/each}}
+        </div>
+        <label class="jtrn-libre">
+          <input type="radio" name="destino" value="libre" {{#if libre.marcado}}checked{{/if}} />
+          <input
+            type="text"
+            name="nombreLibre"
+            value="{{libre.nombre}}"
+            maxlength="60"
+            placeholder="{{localize 'JTRN.Editor.Libre'}}"
+            aria-label="{{localize 'JTRN.Editor.Libre'}}"
+          />
+        </label>
+      </fieldset>
+
+      <fieldset class="jtrn-historia">
+        <legend>{{localize "JTRN.Editor.Historia"}}</legend>
+        <textarea name="texto" rows="5" placeholder="{{pista}}" aria-label="{{localize 'JTRN.Editor.Historia'}}">{{c.texto}}</textarea>
+      </fieldset>
+
+      {{#if esDJ}}
+        <fieldset>
+          <legend>{{localize "JTRN.Editor.SoloDJ"}}</legend>
+          <textarea
+            name="nota"
+            rows="2"
+            placeholder="{{localize 'JTRN.Editor.Nota'}}"
+            aria-label="{{localize 'JTRN.Editor.Nota'}}"
+          >{{c.nota}}</textarea>
+          <label><input type="checkbox" name="oculta" {{#if c.oculta}}checked{{/if}} />
+            {{localize "JTRN.Editor.Oculta"}}</label>
+        </fieldset>
+      {{/if}}
+    </div>
+  </div>
+
+  <footer class="jtrn-pie">
+    <button type="submit"><i class="fa-solid fa-feather" inert></i> {{localize "JTRN.Editor.Guardar"}}</button>
+  </footer>
+</div>

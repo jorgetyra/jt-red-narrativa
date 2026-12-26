@@ -1,0 +1,31 @@
+{
+  "id": "jt-red-narrativa",
+  "title": "JT - Red Narrativa",
+  "description": "Red narrativa de deudas, rencores y secretos entre personajes jugadores y PNJ, con cartas para los jugadores y un corcho para el DJ.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "Jorge Villalonga"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "relationships": {},
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/modulo.css"],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/es.json"
+    }
+  ],
+  "packs": []
+}

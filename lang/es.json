@@ -1,0 +1,145 @@
+{
+  "JTRN": {
+    "Titulo": "Red narrativa",
+    "ElDJ": "el DJ",
+    "PNJ": "PNJ",
+    "Consigo": "Consigo mismo",
+    "Cancelar": "Cancelar",
+    "Accesos": {
+      "Cartas": "Mis cartas",
+      "Corcho": "Corcho",
+      "Meter": "Meter en la red narrativa",
+      "Sacar": "Sacar de la red narrativa",
+      "VerCartas": "Ver sus cartas"
+    },
+    "Ajustes": {
+      "SinRepetir": "No repetir carta ni personaje",
+      "SinRepetirPista": "Cada personaje juega una sola carta de cada tipo y cada una con alguien distinto. Si se desactiva, los jugadores solo reciben un aviso. El DJ siempre puede saltárselo."
+    },
+    "Tipos": {
+      "rencor": {
+        "Nombre": "Rencor",
+        "Pista": "¿Qué te hizo? ¿Lo sabe? ¿Qué harías si pudieras devolvérsela?"
+      },
+      "verguenza": {
+        "Nombre": "Vergüenza",
+        "Pista": "¿Qué pasó delante de esa persona que darías lo que fuera por borrar?"
+      },
+      "envidia": { "Nombre": "Envidia", "Pista": "¿Qué tiene que debería ser tuyo?" },
+      "deuda": { "Nombre": "Deuda", "Pista": "¿Qué le debes, y por qué todavía no se lo has pagado?" },
+      "amor": { "Nombre": "Amor", "Pista": "¿Qué sientes, desde cuándo y qué te impide decirlo?" },
+      "admiracion": {
+        "Nombre": "Admiración",
+        "Pista": "¿Qué hizo para que quieras parecerte a esa persona?"
+      },
+      "secreto": {
+        "Nombre": "Secreto",
+        "Pista": "¿Qué sabéis que nadie más puede saber? ¿Qué pasaría si se supiera?"
+      },
+      "PropiaPista": "¿Qué os une y qué pasó?",
+      "Borrada": "Carta retirada"
+    },
+    "Estados": {
+      "pendiente": "Esperando a",
+      "aceptada": "En firme",
+      "rechazada": "Rechazada",
+      "hablar": "Hay que hablarlo"
+    },
+    "Cartas": {
+      "Titulo": "Cartas de la red narrativa",
+      "Personaje": "Personaje",
+      "Explicacion": "Juega cada carta de {nombre} con alguien distinto. Hablad entre vosotros en privado: solo lo veréis los dos y el DJ.",
+      "Jugar": "Jugar esta carta",
+      "Otra": "Jugar otra carta",
+      "Recibidas": "Te han elegido",
+      "SinRecibidas": "Nadie te ha dedicado una carta todavía.",
+      "Reveladas": "Lo que ha salido a la luz",
+      "SinActores": "Todavía no tienes un personaje en la red. Pide al DJ que te asigne uno.",
+      "SinActoresDJ": "No hay nadie en la red. Asigna un personaje a cada jugador (Configurar jugador) o, en la pestaña de actores, pulsa con el botón derecho en uno y elige «Meter en la red narrativa»."
+    },
+    "Ficha": {
+      "SinTexto": "Sin historia todavía.",
+      "Oculta": "Solo la ve el DJ",
+      "Revelada": "Revelada",
+      "Responder": "Responder",
+      "Revelar": "Revelar",
+      "Editar": "Cambiar la carta",
+      "Borrar": "Borrar la carta"
+    },
+    "Editor": {
+      "Titulo": "Carta de {nombre}",
+      "Carta": "La carta",
+      "ConQuien": "¿Con quién?",
+      "Consigo": "Consigo mismo",
+      "Libre": "O escribe otro nombre: una persona, un grupo, un objeto…",
+      "Historia": "¿Qué pasó?",
+      "SoloDJ": "Solo para el DJ",
+      "Nota": "Tus notas sobre esta conexión. Los jugadores no las ven.",
+      "Oculta": "Mantenerla oculta: ni el origen ni el destino la ven hasta que la reveles",
+      "Guardar": "Jugar la carta"
+    },
+    "Responder": {
+      "Titulo": "Responder a la carta",
+      "Comentario": "Comentario (opcional)",
+      "aceptada": "Acepto",
+      "hablar": "Hablémoslo",
+      "rechazada": "Rechazo"
+    },
+    "Revelar": {
+      "Titulo": "Revelar la carta",
+      "Pregunta": "¿Quién descubre la carta «{carta}» de {de} con {a}?",
+      "Todos": "Toda la mesa",
+      "Chat": "Enseñarla también en el chat (en susurro, si no es para toda la mesa)",
+      "Guardar": "Guardar"
+    },
+    "Borrar": {
+      "Titulo": "Borrar la carta",
+      "Texto": "¿Borrar la carta «{carta}» con {nombre}? No se puede deshacer."
+    },
+    "Corcho": {
+      "Titulo": "El corcho",
+      "Hilo": "El hilo",
+      "Cerrar": "Cerrar el detalle",
+      "Huecos": "Cartas sin jugar",
+      "SinHilos": "Sin hilos todavía.",
+      "Recolocar": "Recolocar",
+      "Pista": "Aquí ves tus conexiones y las que hayan salido a la luz. Pulsa en un hilo o en un retrato para leerlas, y arrastra los retratos para ordenarlos.",
+      "PistaDJ": "Pulsa en un hilo o en un retrato para ver el detalle. Arrastra un actor desde la barra lateral para meterlo en la red: los jugadores podrán elegirlo.",
+      "Vacio": "El corcho está vacío.",
+      "VacioDJ": "El corcho está vacío. Asigna personajes a los jugadores o arrastra aquí un actor."
+    },
+    "Baraja": {
+      "Titulo": "Cartas en juego",
+      "Abrir": "Elegir cartas",
+      "Pista": "Qué tipos de conexión se piden a cada personaje. Se pueden crear cartas propias.",
+      "Explicacion": "Cada personaje tendrá que jugar una de cada. Deuda, rencor y secreto es el trío que mejor funciona.",
+      "EnJuego": "En juego",
+      "Nombre": "Nombre de la carta",
+      "Color": "Color del hilo",
+      "Quitar": "Quitar la carta",
+      "Anadir": "Carta en blanco",
+      "Guardar": "Guardar"
+    },
+    "Avisos": {
+      "Error": "No se ha podido guardar el cambio. El detalle está en la consola (F12).",
+      "YaNoExiste": "Esa carta ya no existe.",
+      "HaCambiado": "La carta ha cambiado mientras respondías. Léela de nuevo.",
+      "FaltaCarta": "Elige una carta.",
+      "FaltaDestino": "Elige con quién es la conexión.",
+      "SoloMundo": "Importa primero el actor al mundo.",
+      "SinCartas": "Deja al menos una carta en juego.",
+      "SinNombre": "Pon nombre a todas las cartas propias.",
+      "TePropone": "{nombre} te propone una carta: {carta}.",
+      "Pendientes": "Red narrativa: tienes {cuantas} carta(s) por responder.",
+      "Repite": {
+        "tipo": "Este personaje ya ha jugado esa carta.",
+        "destino": "Este personaje ya tiene una carta con ese destino."
+      },
+      "Respuesta": {
+        "aceptada": "{nombre}: carta aceptada ({carta}).",
+        "rechazada": "{nombre}: carta rechazada ({carta}).",
+        "hablar": "{nombre}: hay que hablar la carta ({carta})."
+      }
+    }
+  }
+}

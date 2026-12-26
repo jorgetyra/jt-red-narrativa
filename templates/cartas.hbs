@@ -1,0 +1,51 @@
+<div class="jtrn-cuerpo">
+  {{#if actor}}
+    <header class="jtrn-cabecera">
+      <img src="{{actor.img}}" alt="" />
+      <div>
+        {{#if variosActores}}
+          <select name="actor" aria-label="{{localize 'JTRN.Cartas.Personaje'}}">
+            {{#each actores}}<option value="{{id}}" {{#if elegido}}selected{{/if}}>{{nombre}}</option>{{/each}}
+          </select>
+        {{else}}
+          <h2>{{actor.nombre}}</h2>
+        {{/if}}
+        <p>{{explicacion}}</p>
+      </div>
+    </header>
+
+    <section class="jtrn-mano">
+      {{#each suyas}}
+        <div class="jtrn-jugada">{{> jtrn-carta tipoCarta}}{{> jtrn-ficha this}}</div>
+      {{/each}}
+      {{#each huecos}}
+        <div class="jtrn-jugada jtrn-hueco">
+          {{> jtrn-carta this}}
+          <div class="jtrn-invitacion">
+            <p>{{pista}}</p>
+            <button type="button" data-action="nueva" data-tipo="{{id}}">
+              <i class="fa-solid fa-feather" inert></i> {{localize "JTRN.Cartas.Jugar"}}</button>
+          </div>
+        </div>
+      {{/each}}
+    </section>
+    {{#if puedeOtra}}
+      <button type="button" data-action="nueva"><i class="fa-solid fa-plus" inert></i>
+        {{localize "JTRN.Cartas.Otra"}}</button>
+    {{/if}}
+
+    <h3>{{localize "JTRN.Cartas.Recibidas"}}</h3>
+    {{#each recibidas}}{{> jtrn-ficha this}}{{else}}<p class="jtrn-vacio">{{localize
+          "JTRN.Cartas.SinRecibidas"
+        }}</p>{{/each}}
+  {{else}}
+    <p class="jtrn-vacio">{{#if esDJ}}{{localize "JTRN.Cartas.SinActoresDJ"}}{{else}}{{localize
+          "JTRN.Cartas.SinActores"
+        }}{{/if}}</p>
+  {{/if}}
+
+  {{#if reveladas}}
+    <h3>{{localize "JTRN.Cartas.Reveladas"}}</h3>
+    {{#each reveladas}}{{> jtrn-ficha this}}{{/each}}
+  {{/if}}
+</div>

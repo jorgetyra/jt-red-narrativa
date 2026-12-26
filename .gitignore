@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Compendios compilados (LevelDB): se generan con `npm run packs:build`
+/packs/
+
+# Documentos Adventure ensamblados antes de compilar
+build/
+
+# Enlaces de desarrollo (tools/link.mjs): Foundry, sistema de juego y referencia de reglas
+.foundry-src
+.*-src
+referencia/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json

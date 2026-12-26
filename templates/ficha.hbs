@@ -1,0 +1,59 @@
+{{! Una conexión escrita, con las acciones que le corresponden al usuario. }}
+<article class="jtrn-ficha {{estado}}" data-conexion="{{id}}" style="--jtrn-hilo: {{tipoCarta.color}}">
+  <header>
+    <span class="jtrn-quien">
+      {{#if de.img}}<img src="{{de.img}}" alt="" />{{/if}}{{de.nombre}}
+    </span>
+    <span class="jtrn-tipo"><i class="{{tipoCarta.icono}}" inert></i>
+      {{tipoCarta.nombre}}
+      <i class="fa-solid fa-arrow-right" inert></i></span>
+    <span class="jtrn-quien">
+      {{#if a.img}}<img src="{{a.img}}" alt="" />{{/if}}{{#if consigo}}{{localize
+          "JTRN.Consigo"
+        }}{{else}}{{a.nombre}}{{/if}}
+    </span>
+  </header>
+  {{#if texto}}<p class="jtrn-texto">{{texto}}</p>{{else}}<p class="jtrn-texto jtrn-vacio">{{localize
+        "JTRN.Ficha.SinTexto"
+      }}</p>{{/if}}
+  {{#if comentario}}<p class="jtrn-comentario"><i class="fa-solid fa-comment" inert></i>
+      {{comentario}}</p>{{/if}}
+  {{#if @root.esDJ}}
+    {{#if nota}}<p class="jtrn-nota"><i class="fa-solid fa-user-secret" inert></i> {{nota}}</p>{{/if}}
+  {{/if}}
+  <footer>
+    <span class="jtrn-estado">{{estadoNombre}}{{#if (eq estado "pendiente")}}: {{esperando}}{{/if}}</span>
+    {{#if @root.esDJ}}
+      {{#if oculta}}<span class="jtrn-estado"><i class="fa-solid fa-eye-slash" inert></i>
+          {{localize "JTRN.Ficha.Oculta"}}</span>{{/if}}
+      {{#if esRevelada}}<span class="jtrn-estado"><i class="fa-solid fa-eye" inert></i>
+          {{localize "JTRN.Ficha.Revelada"}}</span>{{/if}}
+    {{/if}}
+    <span class="jtrn-botones">
+      {{#if meToca}}
+        <button type="button" data-action="responder"><i class="fa-solid fa-reply" inert></i>
+          {{localize "JTRN.Ficha.Responder"}}</button>
+      {{/if}}
+      {{#if @root.esDJ}}
+        <button type="button" data-action="revelar"><i class="fa-solid fa-eye" inert></i>
+          {{localize "JTRN.Ficha.Revelar"}}</button>
+      {{/if}}
+      {{#if puedeEditar}}
+        <button
+          type="button"
+          class="icon fa-solid fa-pen"
+          data-action="editar"
+          data-tooltip
+          aria-label="{{localize 'JTRN.Ficha.Editar'}}"
+        ></button>
+        <button
+          type="button"
+          class="icon fa-solid fa-trash"
+          data-action="borrar"
+          data-tooltip
+          aria-label="{{localize 'JTRN.Ficha.Borrar'}}"
+        ></button>
+      {{/if}}
+    </span>
+  </footer>
+</article>

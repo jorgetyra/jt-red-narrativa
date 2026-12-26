@@ -1,0 +1,723 @@
+/*
+ * Estilos de JT - Red Narrativa. Todas las reglas van bajo .jtrn o usan clases con el prefijo .jtrn-, para no
+ * afectar a Foundry ni a otros módulos. La guía está en docs/estilo.md.
+ */
+:root {
+  --jtrn-acento: #c9a45c;
+  --jtrn-texto: #efe8da;
+  --jtrn-noche: #211d2b;
+  --jtrn-noche-clara: #312b3f;
+  --jtrn-tinta: #221c18;
+  --jtrn-papel: #f6f0e2;
+  --jtrn-corcho: #c49a68;
+}
+
+.jtrn .window-content {
+  background: var(--jtrn-noche);
+  color: var(--jtrn-texto);
+}
+
+.jtrn {
+  --jtrn-titulos: "Modesto Condensed", serif;
+
+  h2,
+  h3 {
+    margin: 0;
+    border: none;
+    color: var(--jtrn-acento);
+    font-family: var(--jtrn-titulos);
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.4rem;
+  }
+
+  button:not(.header-control, .jtrn-nodo, .jtrn-chapa) {
+    width: auto;
+  }
+
+  /* Foundry corta lo que no cabe en la ventana: el que se desplaza es el cuerpo */
+  .jtrn-cuerpo {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    padding-right: 0.4rem;
+    overflow-y: auto;
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  .jtrn-vacio {
+    margin: 0;
+    font-style: italic;
+    opacity: 0.8;
+  }
+
+  fieldset {
+    border: 1px solid rgb(201 164 92 / 40%);
+    border-radius: 6px;
+  }
+
+  textarea {
+    width: 100%;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  /* Algunos sistemas pintan los campos de blanco: aquí van siempre oscuros, como la ventana */
+  textarea,
+  select,
+  input[type="text"] {
+    border: 1px solid rgb(201 164 92 / 40%);
+    background: var(--jtrn-noche-clara);
+    color: var(--jtrn-texto);
+
+    &:focus {
+      border-color: var(--jtrn-acento);
+      outline: 1px solid var(--jtrn-acento);
+    }
+
+    &::placeholder {
+      color: var(--jtrn-texto);
+      opacity: 0.6;
+    }
+  }
+}
+
+.jtrn-texto {
+  white-space: pre-line;
+}
+
+/* ---------------------------------------- Carta ---------------------------------------- */
+
+.jtrn-carta {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+
+  img {
+    display: block;
+    width: 100%;
+    border: none;
+    border-bottom: 4px solid var(--jtrn-hilo);
+    border-radius: 6px;
+    background: white;
+  }
+
+  /* Nombre de las cartas propias, sobre la banda gris de la carta en blanco */
+  b {
+    position: absolute;
+    inset: 89.3% 5% auto;
+    overflow: hidden;
+    color: white;
+    font-family: "Modesto Condensed", serif;
+    font-size: 9cqw;
+    line-height: 1.1;
+    text-align: center;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+/* ---------------------------------------- Ficha ---------------------------------------- */
+
+.jtrn-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 5px solid var(--jtrn-hilo);
+  border-radius: 4px;
+  background: var(--jtrn-papel);
+  color: var(--jtrn-tinta);
+
+  &.rechazada .jtrn-texto {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  header,
+  footer,
+  .jtrn-botones,
+  .jtrn-quien {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .jtrn-quien {
+    font-weight: bold;
+
+    img {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: var(--jtrn-noche-clara);
+      object-fit: cover;
+      object-position: top;
+    }
+  }
+
+  .jtrn-tipo {
+    color: var(--jtrn-hilo);
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .jtrn-comentario,
+  .jtrn-nota {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 7%);
+  }
+
+  .jtrn-nota {
+    border: 1px dashed rgb(0 0 0 / 40%);
+  }
+
+  .jtrn-estado {
+    font-size: 0.85em;
+    opacity: 0.85;
+  }
+
+  .jtrn-botones {
+    margin-left: auto;
+  }
+
+  button {
+    --button-size: 1.8rem;
+    border: 1px solid rgb(0 0 0 / 35%);
+    background: white;
+    color: var(--jtrn-tinta);
+
+    &:hover {
+      background: var(--jtrn-acento);
+    }
+  }
+}
+
+/* ---------------------------------------- Cartas de un personaje ---------------------------------------- */
+
+.jtrn-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  > img {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--jtrn-acento);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.jtrn-mano {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.jtrn-jugada {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  .jtrn-carta {
+    max-width: 210px;
+    margin: 0 auto;
+  }
+
+  .jtrn-ficha {
+    flex: 1;
+  }
+
+  .jtrn-ficha footer {
+    margin-top: auto;
+  }
+}
+
+.jtrn-hueco {
+  .jtrn-carta {
+    opacity: 0.85;
+  }
+
+  .jtrn-invitacion {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem;
+    border: 2px dashed rgb(201 164 92 / 60%);
+    border-radius: 6px;
+    text-align: center;
+  }
+}
+
+/* ---------------------------------------- Formulario ---------------------------------------- */
+
+.jtrn-editor .window-content {
+  container: jtrn-editor / inline-size;
+}
+
+.jtrn-formulario {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.jtrn-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Ventana estrecha: la carta, encima del formulario */
+@container jtrn-editor (width < 640px) {
+  .jtrn-formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* La carta elegida, en grande; las demás, debajo para cambiarla */
+.jtrn-baraja-corta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+
+  label {
+    width: 78px;
+    cursor: pointer;
+
+    &:has(:checked) {
+      flex: 0 0 100%;
+      order: -1;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .jtrn-carta {
+    opacity: 0.8;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  input:checked + .jtrn-carta {
+    max-width: 240px;
+    margin: 0 auto;
+    outline: 3px solid var(--jtrn-acento);
+    border-radius: 6px;
+    opacity: 1;
+  }
+
+  input:focus-visible + .jtrn-carta {
+    outline: 3px solid white;
+  }
+}
+
+.jtrn-destinos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.35rem;
+  max-height: 230px;
+  overflow-y: auto;
+
+  img {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+
+/* Cada destino es un recuadro que se marca entero; el círculo de selección queda oculto, pero sigue ahí para el teclado */
+.jtrn-destinos label,
+.jtrn-libre {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgb(201 164 92 / 25%);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--jtrn-acento);
+  }
+
+  &:has(:checked) {
+    border-color: var(--jtrn-acento);
+    background: rgb(201 164 92 / 35%);
+  }
+
+  &:has([type="radio"]:focus-visible) {
+    outline: 2px solid white;
+    outline-offset: -2px;
+  }
+
+  [type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  small {
+    display: block;
+    opacity: 0.75;
+  }
+}
+
+/* Aquí el recuadro es el propio campo de texto */
+.jtrn .jtrn-libre {
+  margin-top: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+
+  &:has(:checked) [type="text"] {
+    border-color: var(--jtrn-acento);
+    background: rgb(201 164 92 / 35%);
+  }
+}
+
+.jtrn-abanico {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.75rem;
+
+  > div,
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  label:not(:has(:checked)) .jtrn-carta {
+    opacity: 0.45;
+  }
+
+  .jtrn-propia {
+    display: flex;
+    gap: 0.25rem;
+  }
+}
+
+/* Siempre a la vista, aunque el formulario se desplace */
+.jtrn-pie {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  background: var(--jtrn-noche);
+}
+
+.jtrn-opciones {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------------------------------- Corcho ---------------------------------------- */
+
+.jtrn-corcho .window-content {
+  padding: 0;
+}
+
+.jtrn-corcho-cuerpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.jtrn-tablero {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 10px solid #5b3a20;
+  background:
+    radial-gradient(circle at 20% 30%, rgb(90 55 25 / 35%) 0 1px, transparent 2px) 0 0 / 13px 17px,
+    radial-gradient(circle at 70% 60%, rgb(255 230 190 / 35%) 0 1px, transparent 2px) 0 0 / 19px 11px,
+    radial-gradient(circle at 40% 80%, rgb(70 40 15 / 30%) 0 2px, transparent 3px) 0 0 / 29px 31px,
+    var(--jtrn-corcho);
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 45%);
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+}
+
+.jtrn-hilo {
+  fill: none;
+  stroke-width: 3.5;
+  marker-end: url("#jtrn-punta");
+
+  &.pendiente,
+  &.hablar {
+    stroke-dasharray: 9 7;
+  }
+
+  &.rechazada {
+    stroke-dasharray: 2 7;
+    opacity: 0.6;
+  }
+
+  &.apagada {
+    opacity: 0.15;
+  }
+}
+
+.jtrn .jtrn-chapa {
+  position: absolute;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--jtrn-papel);
+  border-radius: 50%;
+  background: var(--jtrn-hilo);
+  color: white;
+  font-size: 13px;
+  /* Foundry anima todos los botones durante 0,5 s: la chapa iría por detrás de su hilo */
+  transition: none;
+
+  &.pendiente,
+  &.hablar {
+    border-style: dashed;
+  }
+
+  &.apagada {
+    opacity: 0.25;
+  }
+
+  &:hover {
+    z-index: 4;
+    box-shadow: 0 0 0 3px var(--jtrn-acento);
+  }
+}
+
+.jtrn .jtrn-nodo {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 84px;
+  height: auto;
+  padding: 5px 5px 3px;
+  /* El centro del retrato, no el de la foto entera, es el punto del hilo */
+  transform: translate(-50%, -40px);
+  border: none;
+  border-radius: 2px;
+  background: var(--jtrn-papel);
+  box-shadow: 2px 3px 6px rgb(0 0 0 / 50%);
+  color: var(--jtrn-tinta);
+  cursor: grab;
+  touch-action: none;
+  /* Sin la animación de 0,5 s de los botones de Foundry, que deja el retrato por detrás del ratón */
+  transition:
+    scale 0.12s,
+    box-shadow 0.12s;
+
+  &::before {
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ddd, #666);
+    box-shadow: 1px 2px 2px rgb(0 0 0 / 50%);
+    content: "";
+  }
+
+  &.pj::before {
+    background: radial-gradient(circle at 35% 30%, #ff9a8a, #b01515);
+  }
+
+  &:hover,
+  &.elegido {
+    z-index: 3;
+    outline: 3px solid var(--jtrn-acento);
+  }
+
+  &.arrastrando {
+    z-index: 5;
+    box-shadow: 6px 10px 14px rgb(0 0 0 / 45%);
+    cursor: grabbing;
+    scale: 1.05;
+    will-change: translate;
+  }
+
+  img,
+  > i {
+    width: 74px;
+    height: 70px;
+    border: none;
+    background: var(--jtrn-noche-clara);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  > i {
+    display: grid;
+    margin: 0;
+    place-content: center;
+    color: var(--jtrn-papel);
+    font-size: 26px;
+  }
+
+  span {
+    display: -webkit-box;
+    overflow: hidden;
+    width: 100%;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.jtrn-papel {
+  position: absolute;
+  inset: 35% 20% auto;
+  padding: 1rem;
+  background: var(--jtrn-papel);
+  color: var(--jtrn-tinta);
+  text-align: center;
+}
+
+.jtrn-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 330px;
+  padding: 0.75rem;
+  overflow-y: auto;
+
+  > footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+}
+
+.jtrn-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.jtrn .jtrn-filtros button,
+.jtrn .jtrn-huecos button {
+  border: 1px solid rgb(255 255 255 / 40%);
+  background: var(--jtrn-hilo);
+  color: white;
+}
+
+.jtrn .jtrn-filtros button.apagado {
+  background: transparent;
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.jtrn-huecos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.35rem;
+  }
+
+  li span {
+    flex: 1;
+  }
+}
+
+/* ---------------------------------------- Chat y barra de actores ---------------------------------------- */
+
+.jtrn-chat {
+  display: flex;
+  gap: 0.6rem;
+
+  .jtrn-carta {
+    flex: none;
+    width: 90px;
+  }
+}
+
+.jtrn-accesos {
+  gap: 0.25rem;
+
+  button {
+    position: relative;
+  }
+}
+
+.jtrn-globo {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #b01515;
+  color: white;
+  font-size: 11px;
+  line-height: 18px;
+
+  &[hidden] {
+    display: none;
+  }
+}

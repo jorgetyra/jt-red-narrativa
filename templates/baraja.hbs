@@ -1,0 +1,40 @@
+<div class="jtrn-cuerpo">
+  <p>{{localize "JTRN.Baraja.Explicacion"}}</p>
+  <div class="jtrn-abanico">
+    {{#each cartas}}
+      <div>
+        <label>
+          {{> jtrn-carta this}}
+          <span><input type="checkbox" name="activo-{{id}}" {{#if activo}}checked{{/if}} />
+            {{localize "JTRN.Baraja.EnJuego"}}</span>
+        </label>
+        {{#if propia}}
+          <input
+            type="text"
+            name="nombre-{{id}}"
+            value="{{nombre}}"
+            maxlength="20"
+            placeholder="{{localize 'JTRN.Baraja.Nombre'}}"
+            aria-label="{{localize 'JTRN.Baraja.Nombre'}}"
+          />
+          <span class="jtrn-propia">
+            <input type="color" name="color-{{id}}" value="{{color}}" aria-label="{{localize 'JTRN.Baraja.Color'}}" />
+            <button
+              type="button"
+              class="icon fa-solid fa-trash"
+              data-action="quitar"
+              data-carta="{{id}}"
+              aria-label="{{localize 'JTRN.Baraja.Quitar'}}"
+            ></button>
+          </span>
+        {{/if}}
+      </div>
+    {{/each}}
+  </div>
+  <footer class="jtrn-pie">
+    <button type="button" data-action="anadir"><i class="fa-solid fa-plus" inert></i>
+      {{localize "JTRN.Baraja.Anadir"}}</button>
+    <button type="submit"><i class="fa-solid fa-floppy-disk" inert></i>
+      {{localize "JTRN.Baraja.Guardar"}}</button>
+  </footer>
+</div>

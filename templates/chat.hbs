@@ -1,0 +1,9 @@
+<div class="jtrn-chat">
+  {{> jtrn-carta c.tipoCarta}}
+  <div>
+    <p><strong>{{c.de.nombre}}</strong> → <strong>{{#if c.consigo}}{{localize
+            "JTRN.Consigo"
+          }}{{else}}{{c.a.nombre}}{{/if}}</strong></p>
+    <p class="jtrn-texto">{{c.texto}}</p>
+  </div>
+</div>
